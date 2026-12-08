@@ -126,6 +126,18 @@
       font-size: 0.86em; background: var(--surface); border: 1px solid var(--border);
       padding: 0.08rem 0.32rem; border-radius: 4px; color: var(--ink);
     }
+    .topnav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem 1.25rem; margin-bottom: 2.25rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .topnav .brand {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600;
+      color: var(--ink); text-decoration: none; letter-spacing: 0.02em;
+    }
+    .topnav .navlinks { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .topnav .navlinks a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .topnav .navlinks a:hover, .topnav .navlinks a.active { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px; }
     a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
     a:hover { color: var(--accent); }
     footer {
@@ -136,6 +148,16 @@
 </head>
 <body>
 <main>
+  <nav class="topnav" aria-label="Primary">
+    <a class="brand" href="./index.html">S.Q.U.I.S.H. v2</a>
+    <div class="navlinks">
+      <a class="active" href="./index.html">Overview</a>
+      <a href="./benchmarks.html">Benchmarks &amp; CIs</a>
+      <a href="./methodology.html">Methodology</a>
+      <a href="https://github.com/mohamedhossammohamed/squish-v2-qwen4">GitHub</a>
+      <a href="https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2">Hugging Face</a>
+    </div>
+  </nav>
   <header>
     <div class="eyebrow">S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) Frozen Benchmark Snapshot</div>
     <h1>Asymmetric Compression for Qwen4-35B-A3B</h1>
@@ -144,9 +166,9 @@
     </p>
     <div class="actions">
       <a class="btn btn-primary" href="https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2">Hugging Face Checkpoints</a>
+      <a class="btn" href="./benchmarks.html">Full Benchmarks &amp; CIs</a>
+      <a class="btn" href="./methodology.html">Methodology</a>
       <a class="btn" href="https://github.com/mohamedhossammohamed/squish-v2-qwen4">GitHub Repository</a>
-      <a class="btn" href="results/benchmark_table.md">Full Tables &amp; CIs</a>
-      <a class="btn" href="SQUISH_V2_THEORY_AND_METHODOLOGY.md">Methodology</a>
     </div>
   </header>
 
@@ -329,7 +351,7 @@
     </div>
   </div>
   <p>
-    <strong>Engineering limitation in v0.1:</strong> The published Hugging Face weights are served via a pure PyTorch reference loader (<code>squish/qwen4_loader.py</code>) intended for reproducible KLD and accuracy auditing rather than high-speed inference (0.18 to 0.30 tok/s on Colab T4 due to eager MoE loops and fallback DeltaNet recurrence, compared to roughly 40 tok/s for <code>llama-server</code> on <code>UD-IQ1_S</code>). In addition, HF dataset script deprecation limited Gate 2 PyTorch generation coverage before the 75-minute wall-clock cap (24/24 SimpleQA complete and 4/20 IFEval checkpointed at 75% vs 70% on 20/20 Unsloth).
+    <strong>Engineering limitation in v0.1:</strong> The published Hugging Face weights are served via a pure PyTorch reference loader (<code>squish/qwen4_loader.py</code>) intended for reproducible KLD and accuracy auditing rather than high-speed inference (0.18 to 0.30 tok/s on Colab T4 due to eager MoE loops and fallback DeltaNet recurrence, compared to roughly 40 tok/s for <code>llama-server</code> on <code>UD-IQ1_S</code>). On secondary text generation, wall-clock runtime limited PyTorch eval coverage before the 75-minute cutoff (24/24 SimpleQA complete, matching <code>UD-IQ1_S</code> at 4.2%, and 4/20 IFEval checkpointed at 75% vs 70% on 20/20 Unsloth).
   </p>
 
   <h2>What's Next in v0.2 <span class="tag-frozen">Roadmap</span></h2>
@@ -345,12 +367,13 @@
   <ul>
     <li><strong>Hugging Face Checkpoints:</strong> <a href="https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2">aws3712/Qwen4-35B-A3B-SQUISH-v2</a></li>
     <li><strong>GitHub Source Code:</strong> <a href="https://github.com/mohamedhossammohamed/squish-v2-qwen4">mohamedhossammohamed/squish-v2-qwen4</a></li>
-    <li><strong>Benchmark Tables &amp; Paired CIs:</strong> <a href="results/benchmark_table.md">docs/results/benchmark_table.md</a></li>
-    <li><strong>Quantization Theory &amp; Audit:</strong> <a href="SQUISH_V2_THEORY_AND_METHODOLOGY.md">Methodology</a> &middot; <a href="BENCHMARK_SWEEP_PROTOCOL.md">Sweep Protocol</a> &middot; <a href="results/stage2_full_audit.json">40-Layer Audit JSON</a></li>
+    <li><strong>Full Benchmark Tables &amp; Paired CIs:</strong> <a href="./benchmarks.html">Benchmarks &amp; CIs</a></li>
+    <li><strong>Technical Specification &amp; Bit Layout:</strong> <a href="./methodology.html">Methodology</a></li>
+    <li><strong>Data Artifacts:</strong> <a href="./results/stage2_full_audit.json">40-Layer Audit (Raw JSON)</a> &middot; <a href="./results/gate2_paired_summary.json">Paired Eval Summary (Raw JSON)</a></li>
   </ul>
 
   <footer>
-    S.Q.U.I.S.H. v2 Research Artifact &middot; v0.1 (Beta 1) &middot; Zero-PII Public Empirical Release.
+    S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) &middot; Apache-2.0
   </footer>
 </main>
 </body>

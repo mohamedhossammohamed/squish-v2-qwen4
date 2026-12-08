@@ -1,6 +1,6 @@
 # S.Q.U.I.S.H. v2 Empirical Benchmark Table (`Qwen/Qwen4-35B-A3B`)
 
-> **Classification:** Open Research Prototype & Empirical Data Point (**Tier B**)
+> **Release Status:** S.Q.U.I.S.H. v2 (`v0.1 Beta 1`) Open Research Prototype
 > Evaluated December 2026 on Google Colab (`T4` / `T4-highmem` / `L4`) against `Qwen/Qwen4-35B-A3B` official BF16 anchor logits and five `unsloth/Qwen4-35B-A3B-GGUF` Dynamic 2.0 baselines.
 
 ---
@@ -45,25 +45,25 @@ Negative deltas indicate lower KLD / lower flip rate (better fidelity) for Model
 
 Decoupling Qwen4 Layer-1 PLE n-gram rows (`160,003,584 x 128`) into `Engram-Pack 3B` (lazy mmap safetensors on CPU) vs. zeroing the n-gram table out (`12.961 GiB` backbone only):
 
-- **Overall KLD:** `0.1308` (ON) vs. `0.8669` (OFF) — **6.62x lower KLD** (`dKLD = -0.7360 [-0.7658, -0.7053]`)
-- **Code KLD:** `0.0191` (ON) vs. `0.9532` (OFF) — **49.9x lower KLD**
-- **Prose KLD:** `0.5343` (ON) vs. `2.9189` (OFF) — **5.46x lower KLD**
-- **SimpleQA (Stage 3C):** `1/24` (`4.2%`, item #8 hit) with Engram ON vs. `0/15` (`0.0%` partial before 20m timeout, item #8 missed) with Engram OFF.
+- **Overall KLD:** `0.1308` (ON) vs. `0.8669` (OFF) (`6.62x` lower KLD; `dKLD = -0.7360 [-0.7658, -0.7053]`)
+- **Code KLD:** `0.0191` (ON) vs. `0.9532` (OFF) (`49.9x` lower KLD)
+- **Prose KLD:** `0.5343` (ON) vs. `2.9189` (OFF) (`5.46x` lower KLD)
+- **SimpleQA (v0.1 Eval):** `1/24` (`4.2%`, item #8 hit) with Engram ON vs. `0/15` (`0.0%` partial before 20m cap, item #8 missed) with Engram OFF.
 
 ---
 
-## 4. Secondary Gate 2 & Decode Throughput (Fixed Non-Thinking `reasoning_effort="off"`, Greedy `temp=0.0`)
+## 4. Secondary Evaluation & Decode Throughput (Fixed Non-Thinking `reasoning_effort="off"`, Greedy `temp=0.0`)
 
-`unsloth_ud-iq1_s` ran end-to-end via CUDA `llama-server b13046` (`16.8–48.1 tok/s` short/medium, `0.5 tok/s` 16K RULER). `squish_sweetspot_engram` ran via un-fused reference PyTorch (`0.18–0.30 tok/s` without CUDA MoE kernels or `flash-linear-attention`), completing all `24/24` `SimpleQA` items and hitting its 75-minute wall-clock cap mid-`IFEval` (`6/20`, checkpointed `4/20`).
+`unsloth_ud-iq1_s` ran end-to-end via CUDA `llama-server b13046` (`16.8-48.1 tok/s` short/medium, `0.5 tok/s` 16K RULER). `squish_sweetspot_engram` ran via un-fused reference PyTorch (`0.18-0.30 tok/s` without CUDA MoE kernels or `flash-linear-attention`), completing all `24/24` `SimpleQA` items and hitting its 75-minute wall-clock cap mid-`IFEval` (`6/20`, checkpointed `4/20`).
 
 | Benchmark | Subset `n` | `Unsloth UD-IQ1_S` (`19.811 GiB`) | `SQUISH-v2 SweetSpot + Engram` (`20.412 GiB`) | Paired Delta |
 | :--- | ---: | :--- | :--- | :--- |
 | `SimpleQA` | `24` | `4.2%` `[0.0%, 12.5%]` (`1/24`) | `4.2%` `[0.0%, 12.5%]` (`1/24`) | `0.000 [0.000, 0.000]` |
 | `IFEval` | `20` | `70.0%` `[50.0%, 90.0%]` (`14/20`) | `75.0%` on first 4 (`3/4`, timed out at `6/20`) | Tied (`3/4`) on completed slice |
-| `MMLU-Pro` | `24` | `37.5%` `[16.7%, 54.2%]` | — *(skipped by 75m cap)* | — |
-| `GPQA-Diamond` | `16` | `12.5%` `[0.0%, 31.3%]` | — *(skipped by 75m cap)* | — |
-| `AIME 2025` | `10` | `0.0%` *(non-thinking `effort=off`)* | — *(skipped by 75m cap)* | — |
-| `LiveCodeBench` | `8` | `37.5%` `[12.5%, 75.0%]` | — *(skipped by 75m cap)* | — |
-| `16K RULER` | `4` | `100.0%` `[100.0%, 100.0%]` | — *(skipped by 75m cap)* | — |
-| `Vibe Battery` | `30` | `100.0%` structural pass (`30/30`) | — *(skipped by 75m cap)* | — |
-| **Decode Speed (T4/L4)** | — | **`~40 tok/s`** (`16.8–48.1 tok/s`) | **`0.25 tok/s`** (`0.18–0.30 tok/s`, eager PyTorch) | Reference loader vs. fused CUDA |
+| `MMLU-Pro` | `24` | `37.5%` `[16.7%, 54.2%]` | `-` *(skipped by 75m cap)* | `-` |
+| `GPQA-Diamond` | `16` | `12.5%` `[0.0%, 31.3%]` | `-` *(skipped by 75m cap)* | `-` |
+| `AIME 2025` | `10` | `0.0%` *(non-thinking `effort=off`)* | `-` *(skipped by 75m cap)* | `-` |
+| `LiveCodeBench` | `8` | `37.5%` `[12.5%, 75.0%]` | `-` *(skipped by 75m cap)* | `-` |
+| `16K RULER` | `4` | `100.0%` `[100.0%, 100.0%]` | `-` *(skipped by 75m cap)* | `-` |
+| `Vibe Battery` | `30` | `100.0%` structural pass (`30/30`) | `-` *(skipped by 75m cap)* | `-` |
+| **Decode Speed (T4/L4)** | `-` | **`~40 tok/s`** (`16.8-48.1 tok/s`) | **`0.25 tok/s`** (`0.18-0.30 tok/s`, eager PyTorch) | Reference loader vs. fused CUDA |

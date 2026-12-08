@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks &amp; Paired CIs | S.Q.U.I.S.H. v2 (v0.1 Beta 1)</title>
+  <meta name="description" content="Complete KLD-vs-GiB curves, paired bootstrap 95% confidence intervals, Engram-Pack 3B ablations, and secondary decode benchmarks on Qwen/Qwen4-35B-A3B.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Benchmarks &amp; Paired CIs | S.Q.U.I.S.H. v2 (v0.1 Beta 1)">
+  <meta property="og:description" content="Full empirical KLD, top-1 token flip rates, Engram ON/OFF ablations, and GGUF head-to-head comparisons across 13,931 prompt tokens.">
+  <meta property="og:url" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/benchmarks.html">
+  <meta property="og:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --surface: #F4F3EE;
+      --ink: #141413;
+      --muted: #5C5A54;
+      --subtle: #78756E;
+      --accent: #D97757;
+      --accent-soft: rgba(217, 119, 87, 0.12);
+      --border: #E5E2DC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 3.5rem 1.5rem 5rem; }
+    .topnav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem 1.25rem; margin-bottom: 2.25rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .topnav .brand {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600;
+      color: var(--ink); text-decoration: none; letter-spacing: 0.02em;
+    }
+    .topnav .navlinks { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .topnav .navlinks a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .topnav .navlinks a:hover, .topnav .navlinks a.active {
+      color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px;
+    }
+    header { margin-bottom: 2.25rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--border); }
+    .eyebrow {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem;
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+      font-weight: 600; margin-bottom: 0.75rem;
+    }
+    h1, h2, h3 {
+      font-family: "Newsreader", Georgia, serif; font-weight: 500;
+      letter-spacing: -0.02em; color: var(--ink); margin-top: 0;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.14; margin-bottom: 0.9rem; }
+    h2 { font-size: 1.6rem; line-height: 1.25; margin: 2.5rem 0 0.75rem; }
+    p { color: var(--muted); margin: 0 0 1rem; font-size: 1rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.45rem; margin: 1.35rem 0;
+    }
+    .panel-title { font-family: "Newsreader", Georgia, serif; font-size: 1.22rem; color: var(--ink); margin: 0 0 0.3rem; }
+    .panel-sub { font-size: 0.87rem; color: var(--subtle); margin-bottom: 1rem; }
+    .note {
+      background: var(--surface); border-left: 3px solid var(--accent);
+      padding: 0.9rem 1.15rem; border-radius: 0 8px 8px 0; font-size: 0.92rem; color: var(--muted);
+      margin: 1.25rem 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; overflow-x: auto; display: block; }
+    th, td {
+      padding: 0.54rem 0.65rem; border-bottom: 1px solid var(--border);
+      text-align: right; white-space: nowrap;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+    th:first-child, td:first-child, th.left, td.left { text-align: left; font-family: "Inter", sans-serif; }
+    th { color: var(--subtle); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr.squish-row { background: var(--accent-soft); }
+    tr.squish-row td:first-child { font-weight: 600; color: var(--ink); }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em;
+      background: var(--bg); border: 1px solid var(--border); padding: 0.08rem 0.3rem; border-radius: 4px; color: var(--ink);
+    }
+    img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
+    ul { color: var(--muted); padding-left: 1.25rem; }
+    li { margin-bottom: 0.45rem; }
+    a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    footer {
+      margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--subtle);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <nav class="topnav" aria-label="Primary">
+    <a class="brand" href="./index.html">S.Q.U.I.S.H. v2</a>
+    <div class="navlinks">
+      <a href="./index.html">Overview</a>
+      <a class="active" href="./benchmarks.html">Benchmarks &amp; CIs</a>
+      <a href="./methodology.html">Methodology</a>
+      <a href="https://github.com/mohamedhossammohamed/squish-v2-qwen4">GitHub</a>
+      <a href="https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2">Hugging Face</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="eyebrow">v0.1 (Beta 1) Empirical Evaluation</div>
+    <h1>Benchmarks &amp; Paired Confidence Intervals</h1>
+    <p>
+      All primary KLD numbers compare teacher-forced next-token log-probabilities across the same cached 13,931 prompt tokens against official <code>Qwen/Qwen4-35B-A3B</code> BF16 top-64 anchor logits. Footprint measurements count exact bytes on disk in GiB (<code>bytes / 1024^3</code>).
+    </p>
+  </header>
+
+  <h2>1. Primary KLD-vs-GiB Curve &amp; Domain Breakdown</h2>
+  <p>
+    SQUISH-v2 logits are produced by <code>squish/qwen4_loader.py</code> in BF16 with lazy CPU-mapped <code>Engram-Pack 3B</code> rows. Unsloth GGUF logits are extracted via direct <code>libllama.so</code> (<code>llama.cpp b13046</code>) full-vocab <code>log_softmax</code> over all 248,320 vocabulary entries. Within-model intervals use 1,000 bootstrap resamples (seed 42).
+  </p>
+
+  <div class="panel">
+    <div class="panel-title">All 8 Evaluated Configurations (<code>n = 13,931</code> tokens)</div>
+    <div class="panel-sub">Lower KLD and lower Top-1 Flip % indicate closer fidelity to the BF16 anchor model.</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Model / Baseline</th>
+          <th class="left">Format</th>
+          <th>Size (GiB)</th>
+          <th>Overall KLD [95% CI]</th>
+          <th>Flip %</th>
+          <th>Reasoning (296)</th>
+          <th>Code (2,378)</th>
+          <th>Prose WT-2 (3,066)</th>
+          <th>Long-8K (8,191)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SQUISH-v2 SweetSpot (No Engram)</td><td class="left">Safetensors (Backbone)</td><td>12.961</td>
+          <td>0.8669 [0.8313, 0.9029]</td><td>19.01%</td><td>2.0466</td><td>0.9532</td><td>2.9189</td><td>0.0311</td>
+        </tr>
+        <tr class="squish-row">
+          <td>SQUISH-v2 Ultra + Engram-3B</td><td class="left">Safetensors + PLE 3b</td><td>18.537</td>
+          <td>0.1587 [0.1490, 0.1690]</td><td>7.05%</td><td>0.2372</td><td>0.0302</td><td>0.6491</td><td>0.0096</td>
+        </tr>
+        <tr>
+          <td>Unsloth UD-IQ1_S</td><td class="left">GGUF (2 shards)</td><td>19.811</td>
+          <td>0.1148 [0.1078, 0.1224]</td><td>6.23%</td><td>0.1074</td><td>0.0202</td><td>0.4814</td><td>0.0054</td>
+        </tr>
+        <tr class="squish-row">
+          <td>SQUISH-v2 SweetSpot + Engram-3B</td><td class="left">Safetensors + PLE 3b</td><td>20.412</td>
+          <td>0.1308 [0.1223, 0.1395]</td><td>6.46%</td><td>0.1750</td><td>0.0191</td><td>0.5343</td><td>0.0107</td>
+        </tr>
+        <tr>
+          <td>Unsloth UD-IQ2_XXS</td><td class="left">GGUF (2 shards)</td><td>21.790</td>
+          <td>0.0835 [0.0780, 0.0889]</td><td>5.15%</td><td>0.0765</td><td>0.0121</td><td>0.3483</td><td>0.0053</td>
+        </tr>
+        <tr>
+          <td>Unsloth UD-IQ2_M</td><td class="left">GGUF (2 shards)</td><td>24.785</td>
+          <td>0.0489 [0.0456, 0.0524]</td><td>3.74%</td><td>0.0337</td><td>0.0074</td><td>0.2038</td><td>0.0035</td>
+        </tr>
+        <tr>
+          <td>Unsloth UD-IQ3_XXS</td><td class="left">GGUF (2 shards)</td><td>26.762</td>
+          <td>0.0387 [0.0362, 0.0414]</td><td>3.12%</td><td>0.0270</td><td>0.0061</td><td>0.1597</td><td>0.0032</td>
+        </tr>
+        <tr>
+          <td>Unsloth UD-IQ4_XS</td><td class="left">GGUF (2 shards)</td><td>29.836</td>
+          <td>0.0297 [0.0275, 0.0321]</td><td>2.59%</td><td>0.0232</td><td>0.0036</td><td>0.1213</td><td>0.0033</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Corpus Transparency:</strong> The cached evaluation file <code>kld_corpus.pt</code> contains 13,931 scored positions: 296 math reasoning tokens (two competition-math derivations), 2,378 Python code tokens (Dijkstra implementation plus five repeated fallback slices due to HF dataset script deprecation), 3,066 held-out WikiText-2 test prose tokens (6 x 511), and 8,191 synthetic 8K needle-haystack context tokens. Every model scored the exact same token IDs.
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Pareto Curve Visualization</div>
+    <img src="./results/pareto_curve.png" alt="KLD and top-1 flip rate versus total footprint">
+  </div>
+
+  <h2>2. Paired Bootstrap Head-to-Head Comparisons (<code>n = 13,931</code> tokens)</h2>
+  <p>Computed with 2,000 paired bootstrap resamples (<code>A - B</code>; negative values favor Model A).</p>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Comparison (A minus B)</th>
+          <th>Size Delta</th>
+          <th>Paired dKLD [95% CI]</th>
+          <th>Paired dFlip [95% CI]</th>
+          <th class="left">Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SQUISH SweetSpot+Engram vs Unsloth UD-IQ1_S</td><td>+0.601 GiB</td>
+          <td>+0.0160 [+0.0099, +0.0219]</td><td>+0.23 pp [-0.14, +0.60]</td>
+          <td class="left">UD-IQ1_S wins overall KLD &amp; size; flip rate within CI noise</td>
+        </tr>
+        <tr>
+          <td>SQUISH Ultra+Engram vs Unsloth UD-IQ1_S</td><td>-1.274 GiB</td>
+          <td>+0.0438 [+0.0378, +0.0498]</td><td>+0.82 pp [+0.42, +1.18]</td>
+          <td class="left">Ultra extends compression 1.274 GiB below smallest Unsloth GGUF</td>
+        </tr>
+        <tr>
+          <td>SQUISH SweetSpot+Engram vs Unsloth UD-IQ2_XXS</td><td>-1.378 GiB</td>
+          <td>+0.0474 [+0.0416, +0.0536]</td><td>+1.31 pp [+0.95, +1.67]</td>
+          <td class="left">UD-IQ2_XXS leads KLD at larger footprint</td>
+        </tr>
+        <tr class="squish-row">
+          <td>Engram ON vs Engram OFF (SweetSpot)</td><td>+7.451 GiB</td>
+          <td>-0.7360 [-0.7658, -0.7053]</td><td>-12.55 pp [-13.14, -11.99]</td>
+          <td class="left">Keeping 3-bit PLE drops overall KLD 6.62x and code KLD 49.9x</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Secondary Evaluation &amp; Decode Throughput</h2>
+  <p>
+    Both backends ran with identical native <code>apply_chat_template(tokenize=True, reasoning_effort="off")</code> integer token IDs and greedy decoding (<code>temperature=0.0</code>). <code>Unsloth UD-IQ1_S</code> ran via CUDA <code>llama-server b13046</code> (16.8 to 48.1 tok/s short/medium; 0.5 tok/s on 16K RULER). <code>SQUISH-v2 SweetSpot</code> ran through the eager un-fused PyTorch loader (0.18 to 0.30 tok/s without custom CUDA MoE or FlashLinearAttention kernels), finishing all 24 <code>SimpleQA</code> items before hitting its 75-minute wall-clock cap mid-<code>IFEval</code> (6/20 reached, 4/20 checkpointed).
+  </p>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Benchmark</th>
+          <th>n</th>
+          <th>Unsloth UD-IQ1_S (19.811 GiB)</th>
+          <th>SQUISH SweetSpot+Engram (20.412 GiB)</th>
+          <th>Paired Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="squish-row"><td>SimpleQA</td><td>24</td><td>4.2% [0.0%, 12.5%] (1/24)</td><td>4.2% [0.0%, 12.5%] (1/24)</td><td>0.000 [0.000, 0.000]</td></tr>
+        <tr><td>SimpleQA (Engram OFF)</td><td>15</td><td>0.0% on first 15 before 20m cap</td><td>0/15 (missed item #8 solved with Engram ON)</td><td>Ablation check</td></tr>
+        <tr class="squish-row"><td>IFEval</td><td>20</td><td>70.0% [50.0%, 90.0%] (14/20)</td><td>75.0% on first 4 (3/4, hit 75m cap at 6/20)</td><td>Tied (3/4) on slice</td></tr>
+        <tr><td>MMLU-Pro</td><td>24</td><td>37.5% [16.7%, 54.2%] (9/24)</td><td>Not run (75m cap)</td><td>-</td></tr>
+        <tr><td>GPQA-Diamond</td><td>16</td><td>12.5% [0.0%, 31.3%] (2/16)</td><td>Not run (75m cap)</td><td>-</td></tr>
+        <tr><td>AIME 2025</td><td>10</td><td>0.0% (non-thinking effort=off)</td><td>Not run (75m cap)</td><td>-</td></tr>
+        <tr><td>LiveCodeBench (test6)</td><td>8</td><td>37.5% [12.5%, 75.0%] (3/8)</td><td>Not run (75m cap)</td><td>-</td></tr>
+        <tr><td>16K RULER</td><td>4</td><td>100.0% [100.0%, 100.0%] (4/4)</td><td>Not run (75m cap)</td><td>-</td></tr>
+        <tr><td>Vibe Prompts (structural)</td><td>30</td><td>100.0% pass (30/30)</td><td>Not run (75m cap)</td><td>-</td></tr>
+        <tr><td>Decode Speed (T4/L4)</td><td>-</td><td>~40 tok/s (16.8 to 48.1 tok/s)</td><td>0.25 tok/s (0.18 to 0.30 tok/s)</td><td>Eager PyTorch vs CUDA</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Raw Result JSON Files</h2>
+  <ul>
+    <li><a href="./results/stage2_full_audit.json">40-Layer Quantization Audit (Raw JSON)</a></li>
+    <li><a href="./results/gate2_paired_summary.json">Paired Secondary Eval Summary (Raw JSON)</a></li>
+    <li><a href="./results/kld_squish_ultra_engram.json">SQUISH-v2 Ultra + Engram-3B KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_squish_sweetspot_engram.json">SQUISH-v2 SweetSpot + Engram-3B KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_squish_sweetspot_noengram.json">SQUISH-v2 SweetSpot No-Engram KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_unsloth_ud-iq1_s.json">Unsloth UD-IQ1_S KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_unsloth_ud-iq2_xxs.json">Unsloth UD-IQ2_XXS KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_unsloth_ud-iq2_m.json">Unsloth UD-IQ2_M KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_unsloth_ud-iq3_xxs.json">Unsloth UD-IQ3_XXS KLD (Raw JSON)</a></li>
+    <li><a href="./results/kld_unsloth_ud-iq4_xs.json">Unsloth UD-IQ4_XS KLD (Raw JSON)</a></li>
+  </ul>
+
+  <footer>
+    S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) &middot; Apache-2.0
+  </footer>
+</main>
+</body>
+</html>

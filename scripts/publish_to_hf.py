@@ -1,7 +1,7 @@
 """Stage or publish the S.Q.U.I.S.H. v2 Qwen4-35B-A3B release candidate to Hugging Face Hub.
 
 Reads HF token strictly from environment (`HF_TOKEN`) or `~/.cache/huggingface/token`,
-stages weights + Engram-Pack + loader in a temporary directory, runs Secret Sentinel checks,
+stages weights + Engram-Pack + loader in a temporary directory, runs pre-upload secret checks,
 and pushes to `<hf_username>/Qwen4-35B-A3B-SQUISH-v2` via `upload_folder`.
 """
 
@@ -27,7 +27,7 @@ def _check_secrets(stage_dir: Path) -> None:
         txt = p.read_text(errors="ignore")
         for pat in SECRET_PATTERNS:
             if pat.search(txt):
-                raise RuntimeError(f"Secret Sentinel blocked upload: match in {p}")
+                raise RuntimeError(f"Blocked upload due to credential pattern match in {p}")
 
 
 def main() -> None:

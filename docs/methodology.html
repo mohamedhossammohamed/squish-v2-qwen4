@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methodology &amp; Bit Layout | S.Q.U.I.S.H. v2 (v0.1 Beta 1)</title>
+  <meta name="description" content="Mathematical formulation and engineering specification of S.Q.U.I.S.H. v2: zero-padding FWHT rotation, 1D/2D Micro-LUTs, global heterosynaptic LP allocation, EoRA, and 3-bit Engram-Pack.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Methodology &amp; Bit Layout | S.Q.U.I.S.H. v2 (v0.1 Beta 1)">
+  <meta property="og:url" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/methodology.html">
+  <meta property="og:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --surface: #F4F3EE;
+      --ink: #141413;
+      --muted: #5C5A54;
+      --subtle: #78756E;
+      --accent: #D97757;
+      --border: #E5E2DC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 920px; margin: 0 auto; padding: 3.5rem 1.5rem 5rem; }
+    .topnav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem 1.25rem; margin-bottom: 2.25rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .topnav .brand {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600;
+      color: var(--ink); text-decoration: none; letter-spacing: 0.02em;
+    }
+    .topnav .navlinks { display: flex; flex-wrap: wrap; gap: 1.15rem; align-items: center; }
+    .topnav .navlinks a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .topnav .navlinks a:hover, .topnav .navlinks a.active {
+      color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px;
+    }
+    header { margin-bottom: 2.25rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--border); }
+    .eyebrow {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem;
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
+      font-weight: 600; margin-bottom: 0.75rem;
+    }
+    h1, h2, h3 {
+      font-family: "Newsreader", Georgia, serif; font-weight: 500;
+      letter-spacing: -0.02em; color: var(--ink); margin-top: 0;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.14; margin-bottom: 0.9rem; }
+    h2 { font-size: 1.65rem; line-height: 1.25; margin: 2.6rem 0 0.8rem; }
+    h3 { font-size: 1.2rem; margin: 1.45rem 0 0.5rem; }
+    p { color: var(--muted); margin: 0 0 1rem; font-size: 1rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.4rem; margin: 1.3rem 0;
+    }
+    .eq-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.95rem 1.2rem; margin: 1.1rem 0; overflow-x: auto; text-align: center;
+      color: var(--ink);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; overflow-x: auto; display: block; }
+    th, td {
+      padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border);
+      text-align: left; vertical-align: top;
+    }
+    th {
+      color: var(--subtle); font-weight: 600; font-size: 0.77rem;
+      text-transform: uppercase; letter-spacing: 0.03em; font-family: "JetBrains Mono", monospace;
+    }
+    td.mono { font-family: "JetBrains Mono", monospace; white-space: nowrap; }
+    pre {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.2rem; overflow-x: auto; font-family: "JetBrains Mono", monospace;
+      font-size: 0.84rem; line-height: 1.5; color: var(--ink);
+    }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em;
+      background: var(--surface); border: 1px solid var(--border); padding: 0.08rem 0.3rem;
+      border-radius: 4px; color: var(--ink);
+    }
+    pre code { background: none; border: none; padding: 0; }
+    ul, ol { color: var(--muted); padding-left: 1.3rem; }
+    li { margin-bottom: 0.5rem; }
+    a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    footer {
+      margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--subtle);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <nav class="topnav" aria-label="Primary">
+    <a class="brand" href="./index.html">S.Q.U.I.S.H. v2</a>
+    <div class="navlinks">
+      <a href="./index.html">Overview</a>
+      <a href="./benchmarks.html">Benchmarks &amp; CIs</a>
+      <a class="active" href="./methodology.html">Methodology</a>
+      <a href="https://github.com/mohamedhossammohamed/squish-v2-qwen4">GitHub</a>
+      <a href="https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2">Hugging Face</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Technical Specification &middot; v0.1 (Beta 1)</div>
+    <h1>S.Q.U.I.S.H. v2 Architecture &amp; Bit Layout</h1>
+    <p>
+      Sensitivity-calibrated Quantized Unitary Incoherence + Shared-subspace Hybrid (<code>S.Q.U.I.S.H. v2</code>) combines power-of-2 Hadamard rotation, byte-aligned Gaussian codebooks, convex-hull linear programming over 10,240 MoE experts, analytical activation-space EoRA, and decoupled Layer-1 PLE compression for <code>Qwen/Qwen4-35B-A3B</code>.
+    </p>
+  </header>
+
+  <h2>1. Target Architecture Anatomy (<code>Qwen4-35B-A3B</code>)</h2>
+  <p>
+    Despite the 35B active/backbone naming, <code>Qwen/Qwen4-35B-A3B</code> contains roughly 55.5B text parameters split into two distinct weight classes across 40 transformer blocks:
+  </p>
+  <ul>
+    <li><strong>35.04B Backbone Parameters:</strong> 30 Gated DeltaNet recurrent attention layers (75%) and 10 Qwen Sparse Attention (QSA) layers (25%), each holding 256 routed experts (<code>10,240</code> total routed experts, <code>hidden_size=2048</code>, <code>moe_intermediate_size=512</code>) plus a dense shared expert.</li>
+    <li><strong>20.48B Layer-1 PLE ("Engram") Table:</strong> A <code>160,003,584 x 128</code> token-hashed n-gram table (<code>ngram_embedding.shard_0..127</code>) consuming ~41 GB in BF16.</li>
+  </ul>
+
+  <h2>2. Pillar A: Zero-Padding Power-of-2 FWHT Rotation</h2>
+  <p>
+    Because <code>hidden_size</code> is \(2048 = 2^{11}\) and <code>moe_intermediate_size</code> is \(512 = 2^9\), every quantizable linear matrix has an input dimension evenly divisible by block size \(d = 512\). Given deterministic per-layer Rademacher signs \(s_{\text{in}} \in \{-1, +1\}^d\) and normalized Sylvester Walsh-Hadamard transform \(H_d\) (\(H_d^T H_d = I_d\)):
+  </p>
+  <div class="eq-box">
+    $$W' = W \, \text{diag}(s_{\text{in}}) H_d, \qquad x' = H_d^T \text{diag}(s_{\text{in}}) x, \qquad W' x' = W x$$
+  </div>
+  <p>
+    Applying the transform collapses heavy-tailed channel outliers into near-isotropic \(\mathcal{N}(0, \sigma^2)\) distributions without zero padding or sparse BF16 outlier buffers, reducing Stage 1 MSE across 4-layer proxies by 6.5% to 35.2% with zero stored transform parameters.
+  </p>
+
+  <h2>3. Pillar B: Hardware-Aligned Micro-LUT Codebooks</h2>
+  <p>
+    Rotated weights are grouped into contiguous tiles of size \(G \in \{64, 128\}\) with least-squares refined <code>float16</code> group scales (16 bits per \(G\) weights = 0.250 BPW at \(G=64\) or 0.125 BPW at \(G=128\)). All four quantizers pack bitstreams cleanly into <code>uint8</code> arrays without variable-length entropy coding:
+  </p>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Mode Key</th>
+          <th>Geometry &amp; Codebook</th>
+          <th>LUT Footprint</th>
+          <th>Bit Packing Layout</th>
+          <th>Group Scale</th>
+          <th>Exact Net BPW</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">st34</td>
+          <td>Sherry 3:4 Sparse Ternary (at least 1 zero per 4-tuple)</td>
+          <td class="mono">0 B (algebraic)</td>
+          <td class="mono">5 bits / 4 weights (8 tuples in 5 bytes)</td>
+          <td class="mono">G=128, FP16</td>
+          <td class="mono">1.375 BPW</td>
+        </tr>
+        <tr>
+          <td class="mono">q2_lm</td>
+          <td>1D 4-state Gaussian Lloyd-Max (&plusmn;0.4528, &plusmn;1.5104)</td>
+          <td class="mono">8 B (FP16)</td>
+          <td class="mono">2 bits / weight (4 indices / byte)</td>
+          <td class="mono">G=64, FP16</td>
+          <td class="mono">2.250 BPW</td>
+        </tr>
+        <tr>
+          <td class="mono">q25_pair</td>
+          <td>2D 32-state Gaussian paired codebook (3 concentric rings + 50 k-means steps)</td>
+          <td class="mono">128 B (FP16)</td>
+          <td class="mono">5 bits / pair = 2.5 b/w (8 pairs in 5 bytes)</td>
+          <td class="mono">G=64, FP16</td>
+          <td class="mono">2.750 BPW</td>
+        </tr>
+        <tr>
+          <td class="mono">q3_lm</td>
+          <td>1D 8-state Gaussian Lloyd-Max</td>
+          <td class="mono">16 B (FP16)</td>
+          <td class="mono">3 bits / weight (8 indices in 3 bytes)</td>
+          <td class="mono">G=64, FP16</td>
+          <td class="mono">3.250 BPW</td>
+        </tr>
+        <tr>
+          <td class="mono">engram_3b</td>
+          <td>1D 8-state Gaussian Lloyd-Max on PLE rows</td>
+          <td class="mono">16 B (FP16)</td>
+          <td class="mono">3 bits / weight (128 dims = 48 bytes / row)</td>
+          <td class="mono">G=128, FP16</td>
+          <td class="mono">3.125 BPW</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Pillar C: Global Heterosynaptic MoE Bit Allocation</h2>
+  <p>
+    In a single streaming calibration pass, S.Q.U.I.S.H. v2 collects rotated input covariances \(H_{l,e} = \sum x'_{l,e} {x'_{l,e}}^T + \lambda I\) for each linear projection and each expert \(e \in \{0,\dots,255\}\), weighting quantization distortion by empirical traffic and curvature:
+  </p>
+  <div class="eq-box">
+    $$D_{l,e}(b) = \operatorname{Tr}\!\left((W'_{l,e} - \hat{W}'_{l,e}(b))\, H_{l,e}\, (W'_{l,e} - \hat{W}'_{l,e}(b))^T\right)$$
+  </div>
+  <p>
+    A convex-hull Lagrangian allocator (<code>squish/allocator.py</code>) solves the constrained budget assignment across all 10,240 experts and dense projections under bit-width floors:
+  </p>
+  <div class="eq-box">
+    $$\min_{z_{l,e,b} \in \{0,1\}} \sum_{l,e,b} z_{l,e,b} D_{l,e}(b) \quad \text{s.t.} \quad \sum_b z_{l,e,b} = 1, \quad \sum_{l,e,b} z_{l,e,b} \cdot \operatorname{Bytes}(l,e,b) \le B_{\text{target}}$$
+  </div>
+  <ul>
+    <li><strong>Protected Modules (BF16/FP32):</strong> Router gates (<code>mlp.gate</code>), RMSNorms, Gated DeltaNet <code>A_log</code>/<code>dt_bias</code>, <code>hyper_connection_mixer</code>, <code>embed_tokens</code>, and <code>lm_head</code> (reinvesting the last two is targeted for v0.2).</li>
+    <li><strong>Produced Variants:</strong> <code>SQUISH-v2 SweetSpot</code> allocates 35.04B backbone parameters to <code>13,917,294,472</code> bytes (<code>12.961 GiB</code>, <code>3.1777 BPW</code>); <code>SQUISH-v2 Ultra</code> allocates the same backbone to <code>11,903,979,336</code> bytes (<code>11.086 GiB</code>, <code>2.7180 BPW</code>).</li>
+  </ul>
+
+  <h2>5. Pillar D: Shape-Gated Eigenspace Low-Rank Compensation (EoRA)</h2>
+  <p>
+    Where rotated activation covariance \(H = L L^T\) is well-conditioned, quantization error \(E = W' - \hat{W}'\) is projected into whitened activation coordinates and approximated via truncated rank-\(r\) SVD without gradient steps:
+  </p>
+  <div class="eq-box">
+    $$E L \approx U_r \Sigma_r V_r^T, \qquad B = U_r \Sigma_r^{1/2}, \qquad A = \Sigma_r^{1/2} V_r^T L^{-1}, \qquad y = \hat{W}' x' + B(A x')$$
+  </div>
+  <p>
+    Factors \((B, A)\) are quantized cleanly to 8-bit integer scales (<code>float16</code> row scales). Ranks \(r \in \{16, 32\}\) are granted to dense attention/DeltaNet projections and top-curvature MoE experts where distortion reduction per bit dominates base weight upgrades.
+  </p>
+
+  <h2>6. Decoupled Lazy-Mmap Engram-Pack (<code>3.125 BPW</code>)</h2>
+  <p>
+    Layer 1's 160M-row PLE n-gram table is quantized shard-by-shard into ten <code>engram_3b_00001..00010.safetensors</code> bundles (<code>8,000,241,376</code> bytes = <code>7.451 GiB</code>). During inference, <code>SquishEngramEmbedding</code> in <code>squish/qwen4_loader.py</code> opens only the shards touched by the active token batch via <code>safetensors.safe_open(...).get_slice()</code>, unpacking 48-byte rows on CPU and streaming only the small <code>[B, L, 16, 128]</code> tensor to GPU.
+  </p>
+
+  <h2>7. Safetensors Layout &amp; Loader Snippet</h2>
+  <pre><code>checkpoint/
+  config.json, tokenizer files, manifest.json
+  globals.safetensors                  # embed_tokens, lm_head, hyper_connection_mixer
+  layer_00.safetensors .. layer_39.safetensors
+    - &lt;prefix&gt;.qweight                 # uint8 packed bitstream
+    - &lt;prefix&gt;.scales                  # float16 group scales
+    - &lt;prefix&gt;.eora_B_q / _A_q         # int8 optional EoRA factors + float16 scales
+    - metadata[&quot;&lt;prefix&gt;.config&quot;]      # JSON: mode, shape, group_size, fwht_block_size, seed</code></pre>
+
+  <pre><code>import torch
+from squish.qwen4_loader import load_squish_qwen4
+
+model = load_squish_qwen4(
+    checkpoint_dir="checkpoints/sweetspot",
+    engram_dir="checkpoints/engram_pack_3b",
+    device="cuda",
+    dtype=torch.bfloat16,
+)</code></pre>
+
+  <footer>
+    S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) &middot; Apache-2.0
+  </footer>
+</main>
+</body>
+</html>

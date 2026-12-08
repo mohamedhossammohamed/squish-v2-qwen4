@@ -1,7 +1,7 @@
 # S.Q.U.I.S.H. v2: Asymmetric Compression Study on `Qwen/Qwen4-35B-A3B` (`v0.1 Beta 1`)
 
 **Hugging Face Weights:** https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2  
-**Interactive Results & Charts:** https://mohamedhossammohamed.github.io/squish-v2-qwen4/
+**Interactive Report:** https://mohamedhossammohamed.github.io/squish-v2-qwen4/ ([Benchmarks & CIs](https://mohamedhossammohamed.github.io/squish-v2-qwen4/benchmarks.html) | [Methodology](https://mohamedhossammohamed.github.io/squish-v2-qwen4/methodology.html))
 
 S.Q.U.I.S.H. v2 (*Sensitivity-calibrated Quantized Unitary Incoherence + Shared-subspace Hybrid*) is a mixed-precision, FWHT-preconditioned quantization and decoupled embedding pipeline evaluated on `Qwen/Qwen4-35B-A3B` (35.04B transformer backbone + 20.48B Layer-1 Per-Layer Embedding n-gram table).
 
@@ -26,7 +26,7 @@ In `v0.1 (Beta 1)`, two quantized checkpoints (`SQUISH-v2 Ultra` at `18.537 GiB`
 | `Unsloth UD-IQ3_XXS` | `26.762` | `0.0387` `[0.0362, 0.0414]` | `3.12%` | `0.1597` | `0.0061` |
 | `Unsloth UD-IQ4_XS` | `29.836` | `0.0297` `[0.0275, 0.0321]` | `2.59%` | `0.1213` | `0.0036` |
 
-Full paired confidence intervals, `Engram-Pack 3B` ablations, and Gate 2 throughput measurements are documented in [`docs/results/benchmark_table.md`](docs/results/benchmark_table.md).
+Full paired confidence intervals, `Engram-Pack 3B` ablations, and secondary throughput measurements are documented in [`docs/results/benchmark_table.md`](docs/results/benchmark_table.md) and on the interactive [Benchmarks & CIs page](https://mohamedhossammohamed.github.io/squish-v2-qwen4/benchmarks.html).
 
 ---
 
