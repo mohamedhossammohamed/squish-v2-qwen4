@@ -89,6 +89,7 @@ class SquishLinear(nn.Module):
         bias: torch.Tensor | None = None,
         H_rot: torch.Tensor | None = None,
         eora_rank: int = 0,
+        eora_damping: float = 1e-4,
         fwht_block_size: int = 512,
         fwht_seed: int = 0,
         group_size: int | None = None,
@@ -107,7 +108,7 @@ class SquishLinear(nn.Module):
             if H_rot is None:
                 raise ValueError("H_rot is required when eora_rank > 0")
             w_hat_rot = dequantize_tensor(qt)
-            eora = compute_eora(w_rot, w_hat_rot, H_rot=H_rot, rank=eora_rank)
+            eora = compute_eora(w_rot, w_hat_rot, H_rot=H_rot, rank=eora_rank, damping=eora_damping)
 
         return cls(
             qt=qt,

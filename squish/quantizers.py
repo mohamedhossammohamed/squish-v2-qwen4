@@ -15,6 +15,7 @@ DEFAULT_GROUP_SIZE = {
     "st34": 128,
     "engram_3b": 128,
     "engram_4b": 128,
+    "int8_g128": 128,
 }
 
 
@@ -248,19 +249,30 @@ def _quantize_st34(
         raise ValueError(f"st34 requires group_size % 32 == 0, got {group_size}")
     flat = w.float().reshape(-1, group_size)
 
+    init_scale = flat.abs().mean(dim=-1).clamp(min=1e-7)  # (N_groups,)
+
     if h_diag is not None:
         if h_diag.shape[-1] != w.shape[-1]:
             raise ValueError("h_diag last dim must match weight input dim")
-        # Broadcast column Hessian diagonal over output rows
-        h_expanded = h_diag.float().reshape(1, -1).expand_as(w).reshape(-1, group_size)
-        importance = (flat * flat) * h_expanded
+        # Broadcast column Hessian diagonal over output rows (supports 2D [out, in] and 3D [B, out, in])
+        if w.ndim == 3 and h_diag.ndim == 2:
+            if h_diag.shape[0] != w.shape[0]:
+                raise ValueError("3D batched st34 requires h_diag.shape[0] == w.shape[0]")
+            h_expanded = h_diag.float().unsqueeze(1).expand_as(w).reshape(-1, group_size)
+        else:
+            h_expanded = h_diag.float().reshape(*([1] * (w.ndim - 1)), -1).expand_as(w).reshape(-1, group_size)
+        # Exact ternary Hessian delta cost of zeroing w_j vs quantizing it to sign(w_j) * s:
+        #   err(zero) - err(±s) = h_j * (w_j^2 - (|w_j| - s)^2)
+        s_exp = init_scale.unsqueeze(-1)
+        delta_cost = h_expanded * (flat * flat - (flat.abs() - s_exp).pow(2))
     else:
-        importance = flat.abs()
+        h_expanded = None
+        delta_cost = flat.abs()
 
     # Reshape into 4-tuples: (num_groups, group_size // 4, 4)
     tuples_w = flat.reshape(-1, 4)
-    tuples_imp = importance.reshape(-1, 4)
-    zero_pos = torch.argmin(tuples_imp, dim=-1)  # (N_tuples,) in {0, 1, 2, 3}
+    tuples_cost = delta_cost.reshape(-1, 4)
+    zero_pos = torch.argmin(tuples_cost, dim=-1)  # (N_tuples,) in {0, 1, 2, 3}
 
     # Gather the 3 remaining active positions per 4-tuple
     all_pos = torch.arange(4, device=w.device).unsqueeze(0).expand(tuples_w.shape[0], 4)
@@ -268,12 +280,18 @@ def _quantize_st34(
     rem_w = tuples_w[keep_mask].reshape(-1, 3)  # (N_tuples, 3)
     sign_bits = (rem_w >= 0.0).to(torch.uint8)   # 1 -> +1, 0 -> -1
 
-    # Reconstruct ternary {-1, 0, +1} to compute optimal LS group scale
+    # Reconstruct ternary {-1, 0, +1} to compute optimal (Hessian-weighted) LS group scale
     tern = torch.zeros_like(tuples_w)
     tern[keep_mask] = torch.where(sign_bits.reshape(-1) > 0, 1.0, -1.0)
     tern_groups = tern.reshape(-1, group_size)
-    init_scale = flat.abs().mean(dim=-1).clamp(min=1e-7)
-    scales_fp16, _ = _ls_scale_refine(flat, tern_groups, init_scale)
+    if h_expanded is not None:
+        denom = (h_expanded * tern_groups * tern_groups).sum(dim=-1)
+        numer = (h_expanded * flat * tern_groups).sum(dim=-1)
+        safe = denom > 1e-12
+        refined = torch.where(safe, numer / denom.clamp(min=1e-12), init_scale)
+        scales_fp16 = refined.clamp(min=1e-7).to(torch.float16)
+    else:
+        scales_fp16, _ = _ls_scale_refine(flat, tern_groups, init_scale)
 
     # Pack 5-bit code per 4-tuple: bits[1:0]=zero_pos, bit[2]=s0, bit[3]=s1, bit[4]=s2
     codes = (
@@ -310,6 +328,27 @@ def _dequantize_st34(qt: QuantizedTensor) -> torch.Tensor:
     return out.reshape(qt.shape)
 
 
+def _quantize_int8_grouped(w: torch.Tensor, group_size: int) -> QuantizedTensor:
+    """Symmetric per-group INT8 quantization with FP16 scales (8.125 BPW at gs=128)."""
+    flat = w.float().reshape(-1, group_size)
+    amax = flat.abs().amax(dim=-1).clamp(min=1e-8)
+    scales_fp16 = (amax / 127.0).clamp(min=1e-7).to(torch.float16)
+    q = torch.clamp(torch.round(flat / scales_fp16.float().unsqueeze(-1)), -127, 127).to(torch.int8)
+    return QuantizedTensor(
+        mode="int8_g128",
+        shape=tuple(w.shape),
+        group_size=group_size,
+        qweight=q.reshape(w.shape),
+        scales=scales_fp16.reshape(-1),
+    )
+
+
+def _dequantize_int8_grouped(qt: QuantizedTensor) -> torch.Tensor:
+    flat = qt.qweight.float().reshape(-1, qt.group_size)
+    out = flat * qt.scales.float().unsqueeze(-1)
+    return out.reshape(qt.shape)
+
+
 def quantize_tensor(
     weight: torch.Tensor,
     mode: str,
@@ -327,6 +366,8 @@ def quantize_tensor(
         return _quantize_q25_pair(weight, gs)
     if mode == "st34":
         return _quantize_st34(weight, gs, h_diag=h_diag)
+    if mode == "int8_g128":
+        return _quantize_int8_grouped(weight, gs)
     return _quantize_1d_lut(weight, mode, gs)
 
 
@@ -336,4 +377,6 @@ def dequantize_tensor(qt: QuantizedTensor) -> torch.Tensor:
         return _dequantize_q25_pair(qt)
     if qt.mode == "st34":
         return _dequantize_st34(qt)
+    if qt.mode == "int8_g128":
+        return _dequantize_int8_grouped(qt)
     return _dequantize_1d_lut(qt)

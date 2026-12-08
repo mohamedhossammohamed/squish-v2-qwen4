@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>S.Q.U.I.S.H. v2 (v0.1 Beta 1): Compressing Qwen4-35B-A3B to 18.5 GiB</title>
-  <meta name="description" content="Empirical quantization study on Qwen/Qwen4-35B-A3B: FWHT preconditioning, per-expert mixed-precision LP allocation, and 3-bit Engram-Pack measured against BF16 and five Unsloth GGUF baselines.">
+  <title>S.Q.U.I.S.H. v2 (v0.2 Beta 2): Compressing Qwen4-35B-A3B to 16.4 - 19.7 GiB</title>
+  <meta name="description" content="Empirical quantization study on Qwen/Qwen4-35B-A3B: v0.2 reaches 19.69 GiB at 0.0938 KLD (-18.3% vs Unsloth UD-IQ1_S at 19.81 GiB) and 16.36 GiB on Ultra.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="S.Q.U.I.S.H. v2 (v0.1 Beta 1): Compressing Qwen4-35B-A3B to 18.5 GiB">
-  <meta property="og:description" content="Empirical KLD-vs-bytes benchmarks across 13,931 prompt tokens against BF16 anchor logits and five Unsloth GGUF baselines, plus Layer-1 PLE Engram ablation.">
+  <meta property="og:title" content="S.Q.U.I.S.H. v2 (v0.2 Beta 2): Qwen4-35B-A3B at 16.36 - 19.69 GiB">
+  <meta property="og:description" content="19.69 GiB SweetSpot + Engram-3B hits 0.0938 KLD (-18.3% vs Unsloth UD-IQ1_S), 18.50 GiB with Engram-2.5B hits 0.0956 KLD, and 16.36 GiB Ultra hits 0.1288 KLD.">
   <meta property="og:url" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/">
-  <meta property="og:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <meta property="og:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card_v02.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="S.Q.U.I.S.H. v2 (v0.1 Beta 1): Qwen4-35B-A3B Quantization Study">
-  <meta name="twitter:description" content="18.54 GiB checkpoint with decoupled 3-bit Engram-Pack, FWHT preconditioning, and honest head-to-head KLD curves against Unsloth UD-IQ1_S through UD-IQ4_XS.">
-  <meta name="twitter:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <meta name="twitter:title" content="S.Q.U.I.S.H. v2 (v0.2 Beta 2): Qwen4-35B-A3B Quantization Study">
+  <meta name="twitter:description" content="19.69 GiB checkpoint beats Unsloth UD-IQ1_S by 18.3% KLD across 13,931 prompt tokens; Engram-2.5B reaches 18.50 GiB (0.0956 KLD) and 16.36 GiB (0.1288 KLD).">
+  <meta name="twitter:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card_v02.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
@@ -159,10 +159,10 @@
     </div>
   </nav>
   <header>
-    <div class="eyebrow">S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) Frozen Benchmark Snapshot</div>
+    <div class="eyebrow">S.Q.U.I.S.H. v2 &middot; v0.2 (Beta 2)</div>
     <h1>Asymmetric Compression for Qwen4-35B-A3B</h1>
     <p class="lead">
-      Empirical field report on compressing a 57B-parameter hybrid architecture (35.04B Gated DeltaNet + MoE backbone and 20.48B Layer-1 n-gram table) down to 18.54 GiB using Fast Walsh-Hadamard preconditioning, per-expert linear programming allocation, and lazy 3-bit CPU mmap storage.
+      Compressing Qwen4-35B-A3B (35.04B Gated DeltaNet + MoE backbone and 20.48B Layer-1 n-gram table) down to 16.36 - 19.69 GiB with basis-aligned FWHT + EoRA, per-expert linear programming allocation, and lazy CPU mmap Engram-Pack tables.
     </p>
     <div class="actions">
       <a class="btn btn-primary" href="https://huggingface.co/aws3712/Qwen4-35B-A3B-SQUISH-v2">Hugging Face Checkpoints</a>
@@ -174,34 +174,34 @@
 
   <section class="kpi-grid">
     <div class="kpi">
-      <div class="num accent">18.537 GiB</div>
-      <div class="label">Ultra + Engram-3B footprint (1.274 GiB smaller than Unsloth UD-IQ1_S)</div>
+      <div class="num accent">0.0938 KLD</div>
+      <div class="label">v0.2 SweetSpot + Engram-3B at 19.693 GiB (5.35% top-1 flip)</div>
     </div>
     <div class="kpi">
-      <div class="num">0.1308 KLD</div>
-      <div class="label">SweetSpot + Engram-3B at 20.412 GiB (6.46% top-1 token flip rate)</div>
+      <div class="num accent">-18.3% KLD</div>
+      <div class="label">vs Unsloth UD-IQ1_S (0.1148 KLD) while 0.118 GiB smaller</div>
     </div>
     <div class="kpi">
-      <div class="num accent">49.9x Drop</div>
-      <div class="label">Code KLD reduction from keeping Layer-1 PLE at 3.125 BPW vs zeroing</div>
+      <div class="num">18.501 GiB</div>
+      <div class="label">v0.2 SweetSpot + Engram-2.5B at 0.0956 KLD (-16.7% vs UD-IQ1_S)</div>
     </div>
     <div class="kpi">
-      <div class="num">0.0191 KLD</div>
-      <div class="label">SweetSpot Code KLD vs 0.0202 on Unsloth UD-IQ1_S</div>
+      <div class="num">16.361 GiB</div>
+      <div class="label">v0.2 Ultra + Engram-2.5B at 0.1288 KLD (3.45 GiB below UD-IQ1_S)</div>
     </div>
   </section>
 
-  <h2>Where v0.1 (Beta 1) Stands Against Unsloth GGUF</h2>
+  <h2>Where v0.2 Stands Against Unsloth GGUF</h2>
   <p>
-    We evaluated every checkpoint on the same cached 13,931 prompt tokens against official <code>Qwen/Qwen4-35B-A3B</code> BF16 top-64 logprobs. All five Unsloth baselines ran through direct <code>libllama.so</code> (<code>b13046</code>) full-vocab <code>log_softmax</code> over 248,320 tokens to eliminate HTTP truncation noise.
+    Every checkpoint was scored on the same cached 13,931 prompt tokens against official <code>Qwen/Qwen4-35B-A3B</code> BF16 top-64 logprobs. All five Unsloth baselines ran through direct <code>libllama.so</code> (<code>b13046</code>) full-vocab <code>log_softmax</code> over 248,320 tokens.
   </p>
   <p>
-    On strict matched total bytes, <code>Unsloth UD-IQ1_S</code> (19.811 GiB) outperforms <code>SQUISH-v2 SweetSpot + Engram-3B</code> (20.412 GiB) in overall KLD (0.1148 vs 0.1308; paired delta <code>+0.0160 [+0.0099, +0.0219]</code>), while top-1 token-flip rates remain within statistical noise (6.23% vs 6.46%; <code>+0.23 pp [-0.14, +0.60]</code>). <code>SQUISH-v2 Ultra + Engram-3B</code> establishes a smaller sub-19 GiB operating point at 18.537 GiB (0.1587 KLD), and <code>SweetSpot</code> slightly leads <code>UD-IQ1_S</code> on Python code KLD (0.0191 vs 0.0202).
+    <code>v0.2 SweetSpot + Engram-3B</code> (19.693 GiB) beats <code>Unsloth UD-IQ1_S</code> (19.811 GiB) on both size (-0.118 GiB) and overall KLD (0.0938 vs 0.1148; paired delta <code>-0.02102 [-0.02610, -0.01535]</code>, top-1 flip 5.35% vs 6.23%). Swapping in the new <code>Engram-2.5B</code> table (6.259 GiB at 2.625 BPW) drops <code>SweetSpot</code> to 18.501 GiB at 0.0956 KLD (<code>-16.7%</code> vs <code>UD-IQ1_S</code>) and puts <code>Ultra + Engram-2.5B</code> at 16.361 GiB (0.1288 KLD, matching <code>v0.1 SweetSpot</code> at 4.05 GiB smaller).
   </p>
 
   <div class="panel">
     <div class="panel-title">Multi-Domain KLD vs. Serialized Footprint (GiB)</div>
-    <div class="panel-sub">Frozen v0.1 measurements across 13,931 prompt tokens (1,000-sample bootstrap 95% CIs shown in table below).</div>
+    <div class="panel-sub">Evaluated across 13,931 frozen anchor tokens (1,000-sample bootstrap 95% CIs shown below).</div>
     <svg viewBox="0 0 820 330" width="100%" role="img" aria-label="KLD versus footprint chart">
       <rect x="0" y="0" width="820" height="330" fill="#FAF9F5" rx="6"/>
       <g stroke="#E5E2DC" stroke-width="1">
@@ -221,54 +221,77 @@
         <text x="64" y="83">0.16</text>
         <text x="64" y="34">0.20</text>
       </g>
+      <!-- x = 72 + (gb - 15.5) * 47.0, y = 275 - (kld / 0.20) * 245 -->
       <g fill="#78756E" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-        <text x="99" y="295">18 GiB</text>
-        <text x="205" y="295">20 GiB</text>
-        <text x="311" y="295">22 GiB</text>
-        <text x="418" y="295">24 GiB</text>
-        <text x="524" y="295">26 GiB</text>
-        <text x="630" y="295">28 GiB</text>
-        <text x="736" y="295">30 GiB</text>
+        <text x="95.5" y="295">16 GiB</text>
+        <text x="189.5" y="295">18 GiB</text>
+        <text x="283.5" y="295">20 GiB</text>
+        <text x="377.5" y="295">22 GiB</text>
+        <text x="471.5" y="295">24 GiB</text>
+        <text x="565.5" y="295">26 GiB</text>
+        <text x="659.5" y="295">28 GiB</text>
+        <text x="753.5" y="295">30 GiB</text>
       </g>
       <text x="430" y="319" fill="#5C5A54" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Total Serialized Size on Disk (GiB, 1024^3 bytes)</text>
-      <!-- Unsloth GGUF polyline: x = 72 + (gb - 17.5) * 53.185, y = 275 - (kld / 0.20) * 245 -->
-      <polyline fill="none" stroke="#4A4945" stroke-width="2.4"
-        points="194.9,134.4 300.1,172.7 459.4,215.1 564.5,227.6 728.0,238.6"/>
+
+      <!-- Unsloth GGUF polyline -->
+      <polyline fill="none" stroke="#4A4945" stroke-width="2.3"
+        points="274.6,134.4 367.6,172.7 508.4,215.1 601.3,227.6 745.8,238.6"/>
       <g fill="#4A4945">
-        <circle cx="194.9" cy="134.4" r="5"/>
-        <circle cx="300.1" cy="172.7" r="5"/>
-        <circle cx="459.4" cy="215.1" r="5"/>
-        <circle cx="564.5" cy="227.6" r="5"/>
-        <circle cx="728.0" cy="238.6" r="5"/>
+        <circle cx="274.6" cy="134.4" r="4.8"/>
+        <circle cx="367.6" cy="172.7" r="4.8"/>
+        <circle cx="508.4" cy="215.1" r="4.8"/>
+        <circle cx="601.3" cy="227.6" r="4.8"/>
+        <circle cx="745.8" cy="238.6" r="4.8"/>
       </g>
-      <g fill="#4A4945" font-family="JetBrains Mono, monospace" font-size="11">
-        <text x="194.9" y="153" text-anchor="middle">UD-IQ1_S</text>
-        <text x="300.1" y="191" text-anchor="middle">UD-IQ2_XXS</text>
-        <text x="459.4" y="205" text-anchor="middle">UD-IQ2_M</text>
-        <text x="564.5" y="218" text-anchor="middle">UD-IQ3_XXS</text>
-        <text x="728.0" y="229" text-anchor="middle">UD-IQ4_XS</text>
+      <g fill="#4A4945" font-family="JetBrains Mono, monospace" font-size="10.5">
+        <text x="281" y="131">UD-IQ1_S</text>
+        <text x="373" y="187">UD-IQ2_XXS</text>
+        <text x="508.4" y="205" text-anchor="middle">UD-IQ2_M</text>
+        <text x="601.3" y="218" text-anchor="middle">UD-IQ3_XXS</text>
+        <text x="745.8" y="229" text-anchor="middle">UD-IQ4_XS</text>
       </g>
-      <!-- SQUISH-v2 + Engram-3B points -->
-      <line x1="127.1" y1="80.6" x2="226.8" y2="114.8" stroke="#D97757" stroke-width="2.2" stroke-dasharray="5,4"/>
-      <polygon points="127.1,72.6 135.1,80.6 127.1,88.6 119.1,80.6" fill="#D97757"/>
-      <polygon points="226.8,106.8 234.8,114.8 226.8,122.8 218.8,114.8" fill="#D97757"/>
-      <g fill="#D97757" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">
-        <text x="140" y="75">Ultra + Engram (18.54 GiB, 0.1587)</text>
-        <text x="239" y="112">SweetSpot + Engram (20.41 GiB, 0.1308)</text>
+
+      <!-- v0.1 frozen muted -->
+      <line x1="214.7" y1="80.6" x2="302.9" y2="114.8" stroke="#9C988F" stroke-width="1.8" stroke-dasharray="4,4"/>
+      <polygon points="214.7,74.6 220.7,80.6 214.7,86.6 208.7,80.6" fill="#9C988F"/>
+      <polygon points="302.9,108.8 308.9,114.8 302.9,120.8 296.9,114.8" fill="#9C988F"/>
+      <g fill="#78756E" font-family="JetBrains Mono, monospace" font-size="10">
+        <text x="214.7" y="70" text-anchor="middle">v0.1 Ultra</text>
+        <text x="309" y="114">v0.1 SweetSpot</text>
       </g>
+
+      <!-- v0.2 terracotta frontier -->
+      <polyline fill="none" stroke="#D97757" stroke-width="2.6"
+        points="112.5,117.2 168.5,114.9 213.0,157.9 269.1,160.1"/>
+      <g fill="#D97757">
+        <polygon points="112.5,109.7 120.0,117.2 112.5,124.7 105.0,117.2"/>
+        <polygon points="168.5,107.4 176.0,114.9 168.5,122.4 161.0,114.9"/>
+        <polygon points="213.0,150.4 220.5,157.9 213.0,165.4 205.5,157.9"/>
+        <polygon points="269.1,152.6 276.6,160.1 269.1,167.6 261.6,160.1"/>
+      </g>
+      <g fill="#B85636" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">
+        <text x="112.5" y="103" text-anchor="middle">v0.2 Ultra+2.5B</text>
+        <text x="168.5" y="140" text-anchor="middle">v0.2 Ultra+3B</text>
+        <text x="206" y="178" text-anchor="end">v0.2 SweetSpot+2.5B</text>
+        <text x="269.1" y="182" text-anchor="middle">v0.2 SweetSpot+3B (0.0938)</text>
+      </g>
+
       <!-- Legend -->
-      <rect x="570" y="42" width="206" height="54" fill="#F4F3EE" stroke="#E5E2DC" rx="6"/>
-      <circle cx="586" cy="60" r="4.5" fill="#4A4945"/>
-      <text x="598" y="64" fill="#141413" font-family="Inter, sans-serif" font-size="12">Unsloth Dynamic 2.0 GGUF</text>
-      <polygon points="586,75 591,80 586,85 581,80" fill="#D97757"/>
-      <text x="598" y="84" fill="#141413" font-family="Inter, sans-serif" font-size="12">SQUISH-v2 + Engram-3B</text>
+      <rect x="556" y="38" width="224" height="72" fill="#F4F3EE" stroke="#E5E2DC" rx="6"/>
+      <polygon points="574,51 579,56 574,61 569,56" fill="#D97757"/>
+      <text x="586" y="60" fill="#141413" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">SQUISH-v2 v0.2 (Beta 2)</text>
+      <polygon points="574,71 579,76 574,81 569,76" fill="#9C988F"/>
+      <text x="586" y="80" fill="#5C5A54" font-family="Inter, sans-serif" font-size="11.5">SQUISH-v2 v0.1 (Frozen)</text>
+      <circle cx="574" cy="96" r="4.2" fill="#4A4945"/>
+      <text x="586" y="100" fill="#141413" font-family="Inter, sans-serif" font-size="11.5">Unsloth Dynamic 2.0 GGUF</text>
     </svg>
   </div>
 
   <div class="panel">
-    <div class="panel-title">Benchmark Numbers Across All 8 Configurations</div>
+    <div class="panel-title">Benchmark Numbers Across All 12 Configurations</div>
     <div class="panel-sub">
-      <code>kld_corpus.pt</code> spans 296 reasoning tokens, 2,378 Python code tokens, 3,066 WikiText-2 test prose tokens, and 8,191 synthetic 8K long-context tokens.
+      <code>kld_corpus.pt</code> spans 296 reasoning tokens, 2,378 Python code tokens, 3,066 WikiText-2 test prose tokens, and 8,191 8K long-context tokens. On <code>v02_ultra</code>, <code>Engram-2.5B</code> vs <code>Engram-3B</code> is tied within CI noise (<code>dKLD = -0.00184 [-0.00373, +0.00012]</code>).
     </div>
     <table>
       <thead>
@@ -277,10 +300,14 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>SQUISH-v2 SweetSpot (No Engram)</td><td>12.961</td><td>0.8669 [0.8313, 0.9029]</td><td>19.01%</td><td>2.0466</td><td>0.9532</td><td>2.9189</td><td>0.0311</td></tr>
-        <tr class="squish-row"><td>SQUISH-v2 Ultra + Engram-3B</td><td>18.537</td><td>0.1587 [0.1490, 0.1690]</td><td>7.05%</td><td>0.2372</td><td>0.0302</td><td>0.6491</td><td>0.0096</td></tr>
+        <tr><td>SQUISH-v2 SweetSpot (v0.1, No Engram)</td><td>12.961</td><td>0.8669 [0.8313, 0.9029]</td><td>19.01%</td><td>2.0466</td><td>0.9532</td><td>2.9189</td><td>0.0311</td></tr>
+        <tr class="squish-row"><td>SQUISH-v2 Ultra (v0.2) + Engram-2.5B</td><td>16.361</td><td>0.1288 [0.1210, 0.1378]</td><td>6.47%</td><td>0.1344</td><td>0.0546</td><td>0.5089</td><td>0.0079</td></tr>
+        <tr class="squish-row"><td>SQUISH-v2 Ultra (v0.2) + Engram-3B</td><td>17.553</td><td>0.1307 [0.1226, 0.1398]</td><td>6.47%</td><td>0.1402</td><td>0.0567</td><td>0.5150</td><td>0.0079</td></tr>
+        <tr class="squish-row"><td>SQUISH-v2 SweetSpot (v0.2) + Engram-2.5B</td><td>18.501</td><td>0.0956 [0.0889, 0.1032]</td><td>5.37%</td><td>0.0863</td><td>0.0207</td><td>0.3957</td><td>0.0054</td></tr>
+        <tr><td>SQUISH-v2 Ultra (v0.1) + Engram-3B</td><td>18.537</td><td>0.1587 [0.1490, 0.1690]</td><td>7.05%</td><td>0.2372</td><td>0.0302</td><td>0.6491</td><td>0.0096</td></tr>
+        <tr class="squish-row"><td>SQUISH-v2 SweetSpot (v0.2) + Engram-3B</td><td>19.693</td><td>0.0938 [0.0872, 0.1011]</td><td>5.35%</td><td>0.0856</td><td>0.0202</td><td>0.3881</td><td>0.0053</td></tr>
         <tr><td>Unsloth UD-IQ1_S</td><td>19.811</td><td>0.1148 [0.1078, 0.1224]</td><td>6.23%</td><td>0.1074</td><td>0.0202</td><td>0.4814</td><td>0.0054</td></tr>
-        <tr class="squish-row"><td>SQUISH-v2 SweetSpot + Engram-3B</td><td>20.412</td><td>0.1308 [0.1223, 0.1395]</td><td>6.46%</td><td>0.1750</td><td>0.0191</td><td>0.5343</td><td>0.0107</td></tr>
+        <tr><td>SQUISH-v2 SweetSpot (v0.1) + Engram-3B</td><td>20.412</td><td>0.1308 [0.1223, 0.1395]</td><td>6.46%</td><td>0.1750</td><td>0.0191</td><td>0.5343</td><td>0.0107</td></tr>
         <tr><td>Unsloth UD-IQ2_XXS</td><td>21.790</td><td>0.0835 [0.0780, 0.0889]</td><td>5.15%</td><td>0.0765</td><td>0.0121</td><td>0.3483</td><td>0.0053</td></tr>
         <tr><td>Unsloth UD-IQ2_M</td><td>24.785</td><td>0.0489 [0.0456, 0.0524]</td><td>3.74%</td><td>0.0337</td><td>0.0074</td><td>0.2038</td><td>0.0035</td></tr>
         <tr><td>Unsloth UD-IQ3_XXS</td><td>26.762</td><td>0.0387 [0.0362, 0.0414]</td><td>3.12%</td><td>0.0270</td><td>0.0061</td><td>0.1597</td><td>0.0032</td></tr>
@@ -289,78 +316,29 @@
     </table>
   </div>
 
-  <h2>How Qwen4's Layer-1 Engram Table Behaves Under Compression</h2>
-  <p>
-    Qwen4-35B-A3B embeds a 160,003,584 x 128 Per-Layer Embedding (PLE) n-gram lookup table (20.48B parameters, roughly 41 GB in BF16) inside Layer 1. Because storing 41 GB in VRAM prevents single-GPU inference on 16 GB consumer cards, we quantize the table to 3.125 BPW (7.451 GiB on disk) and stream requested token rows lazily via <code>safetensors.safe_open</code> slice reads.
-  </p>
-  <p>
-    Ablating that decoupled table cleanly settles whether it can be dropped: overall KLD jumps 6.62x (0.1308 to 0.8669) and code KLD climbs 49.9x (0.0191 to 0.9532). On SimpleQA (24 items, greedy with <code>reasoning_effort="off"</code>), <code>SweetSpot + Engram-3B</code> tied <code>UD-IQ1_S</code> at 4.2% (1/24), whereas disabling Engram missed item #8 (0/15 before hitting its 20-minute wall-clock cap).
-  </p>
-
-  <div class="panel">
-    <div class="panel-title">Engram-Pack 3B Ablation (SweetSpot Backbone ON vs. OFF)</div>
-    <div class="panel-sub">KL divergence relative to BF16 anchor (shorter bars indicate better distribution preservation).</div>
-    <svg viewBox="0 0 820 205" width="100%" role="img" aria-label="Engram ON versus OFF KLD ablation">
-      <rect x="0" y="0" width="820" height="205" fill="#FAF9F5" rx="6"/>
-      <g font-family="Inter, sans-serif" font-size="12" fill="#141413">
-        <text x="16" y="42" font-weight="600">Overall (13,931 tok)</text>
-        <text x="16" y="84" font-weight="600">Prose (3,066 tok)</text>
-        <text x="16" y="126" font-weight="600">Reasoning (296 tok)</text>
-        <text x="16" y="168" font-weight="600">Code (2,378 tok)</text>
-      </g>
-      <!-- Max width 480px corresponds to KLD = 3.0 -->
-      <!-- Overall: ON 0.1308 -> 20.9px | OFF 0.8669 -> 138.7px -->
-      <rect x="175" y="23" width="21" height="12" fill="#D97757" rx="2"/>
-      <text x="203" y="34" font-family="JetBrains Mono, monospace" font-size="11" fill="#D97757">0.1308 (Engram ON)</text>
-      <rect x="175" y="39" width="139" height="12" fill="#8C8980" rx="2"/>
-      <text x="321" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#5C5A54">0.8669 (OFF, 6.6x)</text>
-
-      <!-- Prose: ON 0.5343 -> 85.5px | OFF 2.9189 -> 467.0px -->
-      <rect x="175" y="65" width="86" height="12" fill="#D97757" rx="2"/>
-      <text x="268" y="76" font-family="JetBrains Mono, monospace" font-size="11" fill="#D97757">0.5343</text>
-      <rect x="175" y="81" width="467" height="12" fill="#8C8980" rx="2"/>
-      <text x="649" y="92" font-family="JetBrains Mono, monospace" font-size="11" fill="#5C5A54">2.9189 (OFF, 5.5x)</text>
-
-      <!-- Reasoning: ON 0.1750 -> 28px | OFF 2.0466 -> 327.5px -->
-      <rect x="175" y="107" width="28" height="12" fill="#D97757" rx="2"/>
-      <text x="210" y="118" font-family="JetBrains Mono, monospace" font-size="11" fill="#D97757">0.1750</text>
-      <rect x="175" y="123" width="328" height="12" fill="#8C8980" rx="2"/>
-      <text x="510" y="134" font-family="JetBrains Mono, monospace" font-size="11" fill="#5C5A54">2.0466 (OFF, 11.7x)</text>
-
-      <!-- Code: ON 0.0191 -> 3.1px | OFF 0.9532 -> 152.5px -->
-      <rect x="175" y="149" width="4" height="12" fill="#D97757" rx="2"/>
-      <text x="187" y="160" font-family="JetBrains Mono, monospace" font-size="11" fill="#D97757">0.0191</text>
-      <rect x="175" y="165" width="153" height="12" fill="#8C8980" rx="2"/>
-      <text x="335" y="176" font-family="JetBrains Mono, monospace" font-size="11" fill="#5C5A54">0.9532 (OFF, 49.9x)</text>
-    </svg>
-  </div>
-
-  <h2>Core Architecture of v0.1 (Beta 1)</h2>
+  <h2>What Fixed the v0.1 Gap</h2>
   <div class="method-grid">
     <div class="method-card">
-      <h3>FWHT Incoherence</h3>
-      <p>Seeded blockwise Fast Walsh-Hadamard transforms (<code>B=512</code>) rotate heavy-tailed weight matrices prior to quantization with zero learned overhead.</p>
+      <h3>Basis-Aligned EoRA &amp; QSA</h3>
+      <p>Aligned <code>fwht_seed</code> between calibration covariances and weight/EoRA quantization, matched <code>"indexed_attention"</code> QSA layers (10/10 protected), and set <code>eora_damping=1e-2</code>.</p>
     </div>
     <div class="method-card">
-      <h3>Mixed-Precision MoE LP</h3>
-      <p>Per-layer linear programming assigns <code>st34</code> (1.625b), <code>q2_lm</code>, <code>q25_pair</code>, and <code>q3_lm</code> across 256 experts weighted by routing frequency and rotated Hessian trace.</p>
+      <h3>Quantized Globals &amp; No st34</h3>
+      <p>Compressed <code>embed_tokens</code> to 4-bit (<code>engram_4b</code>) and <code>lm_head</code> to grouped <code>int8</code> (~1.17 GiB saved), removing all 2,371 <code>st34</code> experts from <code>SweetSpot</code>.</p>
     </div>
     <div class="method-card">
-      <h3>Shape-Gated EoRA</h3>
-      <p>Rank-16 and rank-32 activation-aware residual error factors preserve sensitive dense projections and high-utilization experts.</p>
+      <h3>Engram-Pack 2.5B &amp; Packed Cal</h3>
+      <p>Packed 32,768 calibration tokens (<code>16x1024 + 4x4096</code>) across math, science, code, and prose, and added <code>q25_pair</code> PLE storage at <code>6.259 GiB</code> (2.625 BPW).</p>
     </div>
   </div>
   <p>
-    <strong>Engineering limitation in v0.1:</strong> The published Hugging Face weights are served via a pure PyTorch reference loader (<code>squish/qwen4_loader.py</code>) intended for reproducible KLD and accuracy auditing rather than high-speed inference (0.18 to 0.30 tok/s on Colab T4 due to eager MoE loops and fallback DeltaNet recurrence, compared to roughly 40 tok/s for <code>llama-server</code> on <code>UD-IQ1_S</code>). On secondary text generation, wall-clock runtime limited PyTorch eval coverage before the 75-minute cutoff (24/24 SimpleQA complete, matching <code>UD-IQ1_S</code> at 4.2%, and 4/20 IFEval checkpointed at 75% vs 70% on 20/20 Unsloth).
+    <strong>Loader scope:</strong> <code>squish/qwen4_loader.py</code> is an eager PyTorch reference loader (~0.25 tok/s on T4); fused Triton/CUDA dequantize-dot kernels are next.
   </p>
 
-  <h2>What's Next in v0.2 <span class="tag-frozen">Roadmap</span></h2>
-  <p>The v0.1 numbers on this page are frozen. Work toward v0.2 focuses on four specific, measurable bottlenecks uncovered during the v0.1 audit:</p>
+  <h2>Next in v0.3 <span class="tag-frozen">Roadmap</span></h2>
   <ul>
-    <li><strong>Quantize <code>embed_tokens</code> and <code>lm_head</code>:</strong> v0.1 leaves both tables in raw BF16 (~1.90 GiB combined). Compressing them to 4-bit or 6-bit reclaims roughly 1.3 GiB to reinvest directly into attention projections and top MoE experts under the exact same disk budget.</li>
-    <li><strong>Add reasoning traces to calibration:</strong> Layer Hessians in v0.1 came primarily from web prose, Python, and synthetic 8K context, contributing to the gap against <code>UD-IQ1_S</code> on reasoning tokens (0.1750 vs 0.1074).</li>
-    <li><strong>Test 2.5-bit paired <code>Engram-Pack</code>:</strong> Reducing Layer-1 PLE storage from 7.45 GiB (3.125 BPW) toward ~5.9 GiB allows tighter total footprints without sacrificing the 49.9x code KLD gain.</li>
-    <li><strong>Fused Triton / CUDA dequantize-dot kernels:</strong> Replacing the per-expert Python loop in <code>squish/qwen4_loader.py</code> so real-time interactive decode runs competitively alongside GGUF runtimes.</li>
+    <li><strong>Fused Triton / CUDA dequantize-dot kernels:</strong> Replace the per-expert Python loop in <code>squish/qwen4_loader.py</code> and benchmark interactive decode against <code>llama.cpp</code>.</li>
+    <li><strong>Higher-bit SweetSpot tier (~21.5 GiB):</strong> Benchmark a ~21.5 GiB configuration targeting <code>Unsloth UD-IQ2_XXS</code> (`0.0835 KLD`).</li>
   </ul>
 
   <h2>Direct Links &amp; Artifacts</h2>
@@ -369,11 +347,11 @@
     <li><strong>GitHub Source Code:</strong> <a href="https://github.com/mohamedhossammohamed/squish-v2-qwen4">mohamedhossammohamed/squish-v2-qwen4</a></li>
     <li><strong>Full Benchmark Tables &amp; Paired CIs:</strong> <a href="./benchmarks.html">Benchmarks &amp; CIs</a></li>
     <li><strong>Technical Specification &amp; Bit Layout:</strong> <a href="./methodology.html">Methodology</a></li>
-    <li><strong>Data Artifacts:</strong> <a href="./results/stage2_full_audit.json">40-Layer Audit (Raw JSON)</a> &middot; <a href="./results/gate2_paired_summary.json">Paired Eval Summary (Raw JSON)</a></li>
+    <li><strong>Data Artifacts:</strong> <a href="./results/v02_stage2_audit.json">v0.2 Audit (JSON)</a> &middot; <a href="./results/v02_summary.md">v0.2 Summary (Markdown)</a> &middot; <a href="./results/stage2_full_audit.json">v0.1 Audit (JSON)</a></li>
   </ul>
 
   <footer>
-    S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) &middot; Apache-2.0
+    S.Q.U.I.S.H. v2 &middot; v0.2 (Beta 2) &middot; Apache-2.0
   </footer>
 </main>
 </body>

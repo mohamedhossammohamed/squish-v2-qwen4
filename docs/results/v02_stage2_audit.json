@@ -1,0 +1,22 @@
+{
+  "version": "v0.2",
+  "variants": {
+    "v02_sweetspot": {
+      "params": 35037607075,
+      "bytes": 13144671984,
+      "gb": 12.242,
+      "bpw": 3.0013
+    },
+    "v02_ultra": {
+      "params": 35037607075,
+      "bytes": 10847637312,
+      "gb": 10.103,
+      "bpw": 2.4768
+    }
+  },
+  "engram_3b_bytes": 8000241376,
+  "engram_3b_gb": 7.451,
+  "engram_25b_bytes": 6720212544,
+  "engram_25b_gb": 6.259,
+  "sweetspot_plus_engram3b_gb": 19.6927
+}

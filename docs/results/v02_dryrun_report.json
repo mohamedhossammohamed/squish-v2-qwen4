@@ -1,0 +1,119 @@
+{
+  "elapsed_s": 2126.67,
+  "peak_vram_gb": 4.185,
+  "cal_tokens": 32768,
+  "probes": [
+    {
+      "layer": 0,
+      "layer_type": "linear_attention",
+      "is_qsa": false,
+      "probes": [
+        {
+          "name": "linear_attn.out_proj.weight",
+          "base_val_rel_err": 0.13397,
+          "by_damping": {
+            "1e-02": 0.08341,
+            "1e-03": 0.08341,
+            "1e-04": 0.08341
+          }
+        },
+        {
+          "name": "moe_down.e179",
+          "val_tokens": 2245,
+          "base_val_rel_err": 0.17426,
+          "by_damping": {
+            "1e-02": 0.16902,
+            "1e-03": 0.16902,
+            "1e-04": 0.16902
+          }
+        },
+        {
+          "name": "moe_down.e209",
+          "val_tokens": 1588,
+          "base_val_rel_err": 0.17289,
+          "by_damping": {
+            "1e-02": 0.16767,
+            "1e-03": 0.16767,
+            "1e-04": 0.16767
+          }
+        },
+        {
+          "name": "moe_down.e229",
+          "val_tokens": 1250,
+          "base_val_rel_err": 0.17182,
+          "by_damping": {
+            "1e-02": 0.1655,
+            "1e-03": 0.1655,
+            "1e-04": 0.1655
+          }
+        },
+        {
+          "name": "moe_down.e191",
+          "val_tokens": 1038,
+          "base_val_rel_err": 0.17332,
+          "by_damping": {
+            "1e-02": 0.16715,
+            "1e-03": 0.16715,
+            "1e-04": 0.16715
+          }
+        }
+      ]
+    },
+    {
+      "layer": 3,
+      "layer_type": "indexed_attention",
+      "is_qsa": true,
+      "probes": [
+        {
+          "name": "self_attn.o_proj.weight",
+          "base_val_rel_err": 0.19826,
+          "by_damping": {
+            "1e-02": 0.1216,
+            "1e-03": 0.1216,
+            "1e-04": 0.1216
+          }
+        },
+        {
+          "name": "moe_down.e54",
+          "val_tokens": 2189,
+          "base_val_rel_err": 0.17802,
+          "by_damping": {
+            "1e-02": 0.16811,
+            "1e-03": 0.16811,
+            "1e-04": 0.16811
+          }
+        },
+        {
+          "name": "moe_down.e133",
+          "val_tokens": 2109,
+          "base_val_rel_err": 0.17545,
+          "by_damping": {
+            "1e-02": 0.17081,
+            "1e-03": 0.17082,
+            "1e-04": 0.17082
+          }
+        },
+        {
+          "name": "moe_down.e190",
+          "val_tokens": 2056,
+          "base_val_rel_err": 0.17667,
+          "by_damping": {
+            "1e-02": 0.17418,
+            "1e-03": 0.17418,
+            "1e-04": 0.17418
+          }
+        },
+        {
+          "name": "moe_down.e143",
+          "val_tokens": 1985,
+          "base_val_rel_err": 0.17025,
+          "by_damping": {
+            "1e-02": 0.14709,
+            "1e-03": 0.14709,
+            "1e-04": 0.14709
+          }
+        }
+      ]
+    }
+  ]
+}

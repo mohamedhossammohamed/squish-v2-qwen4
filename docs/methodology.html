@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Methodology &amp; Bit Layout | S.Q.U.I.S.H. v2 (v0.1 Beta 1)</title>
-  <meta name="description" content="Mathematical formulation and engineering specification of S.Q.U.I.S.H. v2: zero-padding FWHT rotation, 1D/2D Micro-LUTs, global heterosynaptic LP allocation, EoRA, and 3-bit Engram-Pack.">
+  <title>Methodology &amp; Bit Layout | S.Q.U.I.S.H. v2 (v0.2 Beta 2)</title>
+  <meta name="description" content="Mathematical formulation and engineering specification of S.Q.U.I.S.H. v2 (v0.2): basis-aligned FWHT rotation, 1D/2D Micro-LUTs, global heterosynaptic LP allocation, EoRA, quantized embeddings, and 2.5/3-bit Engram-Pack.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Methodology &amp; Bit Layout | S.Q.U.I.S.H. v2 (v0.1 Beta 1)">
+  <meta property="og:title" content="Methodology &amp; Bit Layout | S.Q.U.I.S.H. v2 (v0.2 Beta 2)">
   <meta property="og:url" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/methodology.html">
-  <meta property="og:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <meta property="og:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card_v02.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card.png">
+  <meta name="twitter:image" content="https://mohamedhossammohamed.github.io/squish-v2-qwen4/assets/og_card_v02.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
@@ -117,36 +117,36 @@
   </nav>
 
   <header>
-    <div class="eyebrow">Technical Specification &middot; v0.1 (Beta 1)</div>
+    <div class="eyebrow">Technical Specification &middot; v0.2 (Beta 2)</div>
     <h1>S.Q.U.I.S.H. v2 Architecture &amp; Bit Layout</h1>
     <p>
-      Sensitivity-calibrated Quantized Unitary Incoherence + Shared-subspace Hybrid (<code>S.Q.U.I.S.H. v2</code>) combines power-of-2 Hadamard rotation, byte-aligned Gaussian codebooks, convex-hull linear programming over 10,240 MoE experts, analytical activation-space EoRA, and decoupled Layer-1 PLE compression for <code>Qwen/Qwen4-35B-A3B</code>.
+      Sensitivity-calibrated Quantized Unitary Incoherence + Shared-subspace Hybrid (<code>S.Q.U.I.S.H. v2</code>) combines basis-aligned power-of-2 Hadamard rotation, byte-aligned Gaussian codebooks, convex-hull linear programming over 10,240 MoE experts, analytical activation-space EoRA, quantized embeddings/logits, and decoupled Layer-1 PLE compression for <code>Qwen/Qwen4-35B-A3B</code>.
     </p>
   </header>
 
   <h2>1. Target Architecture Anatomy (<code>Qwen4-35B-A3B</code>)</h2>
   <p>
-    Despite the 35B active/backbone naming, <code>Qwen/Qwen4-35B-A3B</code> contains roughly 55.5B text parameters split into two distinct weight classes across 40 transformer blocks:
+    <code>Qwen/Qwen4-35B-A3B</code> contains roughly 55.5B text parameters split into two distinct weight classes across 40 transformer blocks:
   </p>
   <ul>
-    <li><strong>35.04B Backbone Parameters:</strong> 30 Gated DeltaNet recurrent attention layers (75%) and 10 Qwen Sparse Attention (QSA) layers (25%), each holding 256 routed experts (<code>10,240</code> total routed experts, <code>hidden_size=2048</code>, <code>moe_intermediate_size=512</code>) plus a dense shared expert.</li>
+    <li><strong>35.04B Backbone Parameters:</strong> 30 Gated DeltaNet (<code>linear_attention</code>, 75%) and 10 Qwen Sparse Attention (<code>indexed_attention</code>, 25%) layers, each holding 256 routed experts (<code>10,240</code> total routed experts, <code>hidden_size=2048</code>, <code>moe_intermediate_size=512</code>) plus a dense shared expert.</li>
     <li><strong>20.48B Layer-1 PLE ("Engram") Table:</strong> A <code>160,003,584 x 128</code> token-hashed n-gram table (<code>ngram_embedding.shard_0..127</code>) consuming ~41 GB in BF16.</li>
   </ul>
 
-  <h2>2. Pillar A: Zero-Padding Power-of-2 FWHT Rotation</h2>
+  <h2>2. Pillar A: Basis-Aligned Power-of-2 FWHT Rotation</h2>
   <p>
-    Because <code>hidden_size</code> is \(2048 = 2^{11}\) and <code>moe_intermediate_size</code> is \(512 = 2^9\), every quantizable linear matrix has an input dimension evenly divisible by block size \(d = 512\). Given deterministic per-layer Rademacher signs \(s_{\text{in}} \in \{-1, +1\}^d\) and normalized Sylvester Walsh-Hadamard transform \(H_d\) (\(H_d^T H_d = I_d\)):
+    Because <code>hidden_size</code> is \(2048 = 2^{11}\) and <code>moe_intermediate_size</code> is \(512 = 2^9\), every quantizable linear matrix has an input dimension evenly divisible by block size \(d = 512\). Given deterministic per-projection Rademacher signs \(s_{\text{in}} \in \{-1, +1\}^d\) (governed by <code>fwht_seed_for_projection</code> in <code>squish/moe_quant.py</code> so calibration covariances, expert importance scoring, quantized weights, and EoRA share the exact same basis) and normalized Sylvester Walsh-Hadamard transform \(H_d\) (\(H_d^T H_d = I_d\)):
   </p>
   <div class="eq-box">
     $$W' = W \, \text{diag}(s_{\text{in}}) H_d, \qquad x' = H_d^T \text{diag}(s_{\text{in}}) x, \qquad W' x' = W x$$
   </div>
   <p>
-    Applying the transform collapses heavy-tailed channel outliers into near-isotropic \(\mathcal{N}(0, \sigma^2)\) distributions without zero padding or sparse BF16 outlier buffers, reducing Stage 1 MSE across 4-layer proxies by 6.5% to 35.2% with zero stored transform parameters.
+    Aligning the rotation seed between calibration and quantization eliminated the ~80% EoRA basis loss seen in v0.1, cutting held-out dense projection output error by ~38% in 2-layer checks.
   </p>
 
   <h2>3. Pillar B: Hardware-Aligned Micro-LUT Codebooks</h2>
   <p>
-    Rotated weights are grouped into contiguous tiles of size \(G \in \{64, 128\}\) with least-squares refined <code>float16</code> group scales (16 bits per \(G\) weights = 0.250 BPW at \(G=64\) or 0.125 BPW at \(G=128\)). All four quantizers pack bitstreams cleanly into <code>uint8</code> arrays without variable-length entropy coding:
+    Rotated weights are grouped into contiguous tiles of size \(G \in \{64, 128\}\) with least-squares refined <code>float16</code> group scales (16 bits per \(G\) weights = 0.250 BPW at \(G=64\) or 0.125 BPW at \(G=128\)). All quantizers pack cleanly into <code>uint8</code> or <code>int8</code> arrays:
   </p>
   <div class="panel">
     <table>
@@ -163,7 +163,7 @@
       <tbody>
         <tr>
           <td class="mono">st34</td>
-          <td>Sherry 3:4 Sparse Ternary (at least 1 zero per 4-tuple)</td>
+          <td>Sherry 3:4 Sparse Ternary (Hessian delta-cost zeroing in v0.2)</td>
           <td class="mono">0 B (algebraic)</td>
           <td class="mono">5 bits / 4 weights (8 tuples in 5 bytes)</td>
           <td class="mono">G=128, FP16</td>
@@ -182,8 +182,8 @@
           <td>2D 32-state Gaussian paired codebook (3 concentric rings + 50 k-means steps)</td>
           <td class="mono">128 B (FP16)</td>
           <td class="mono">5 bits / pair = 2.5 b/w (8 pairs in 5 bytes)</td>
-          <td class="mono">G=64, FP16</td>
-          <td class="mono">2.750 BPW</td>
+          <td class="mono">G=64 or 128, FP16</td>
+          <td class="mono">2.750 / 2.625 BPW</td>
         </tr>
         <tr>
           <td class="mono">q3_lm</td>
@@ -201,48 +201,58 @@
           <td class="mono">G=128, FP16</td>
           <td class="mono">3.125 BPW</td>
         </tr>
+        <tr>
+          <td class="mono">engram_4b</td>
+          <td>1D 16-state Gaussian Lloyd-Max (<code>embed_tokens</code> in v0.2)</td>
+          <td class="mono">32 B (FP16)</td>
+          <td class="mono">4 bits / weight (2 indices / byte)</td>
+          <td class="mono">G=128, FP16</td>
+          <td class="mono">4.125 BPW</td>
+        </tr>
+        <tr>
+          <td class="mono">int8_g128</td>
+          <td>Symmetric per-group INT8 (<code>lm_head</code> in v0.2)</td>
+          <td class="mono">0 B (uniform)</td>
+          <td class="mono">8 bits / weight (native <code>int8</code>)</td>
+          <td class="mono">G=128, FP16</td>
+          <td class="mono">8.125 BPW</td>
+        </tr>
       </tbody>
     </table>
   </div>
 
   <h2>4. Pillar C: Global Heterosynaptic MoE Bit Allocation</h2>
   <p>
-    In a single streaming calibration pass, S.Q.U.I.S.H. v2 collects rotated input covariances \(H_{l,e} = \sum x'_{l,e} {x'_{l,e}}^T + \lambda I\) for each linear projection and each expert \(e \in \{0,\dots,255\}\), weighting quantization distortion by empirical traffic and curvature:
+    In a single streaming pass over <code>32,768</code> packed calibration tokens (<code>16 x 1024 + 4 x 4096</code> spanning <code>Mixture-of-Thoughts</code> math/science/code, <code>Evol-Instruct-Code</code>, <code>FineWeb-Edu</code>, and <code>WikiText-103</code>, with query-chunked SDPA at <code>q_chunk=512</code>), S.Q.U.I.S.H. v2 collects rotated input covariances \(H_{l,e} = \sum x'_{l,e} {x'_{l,e}}^T + \lambda I\) for each projection and expert \(e \in \{0,\dots,255\}\):
   </p>
   <div class="eq-box">
     $$D_{l,e}(b) = \operatorname{Tr}\!\left((W'_{l,e} - \hat{W}'_{l,e}(b))\, H_{l,e}\, (W'_{l,e} - \hat{W}'_{l,e}(b))^T\right)$$
   </div>
-  <p>
-    A convex-hull Lagrangian allocator (<code>squish/allocator.py</code>) solves the constrained budget assignment across all 10,240 experts and dense projections under bit-width floors:
-  </p>
-  <div class="eq-box">
-    $$\min_{z_{l,e,b} \in \{0,1\}} \sum_{l,e,b} z_{l,e,b} D_{l,e}(b) \quad \text{s.t.} \quad \sum_b z_{l,e,b} = 1, \quad \sum_{l,e,b} z_{l,e,b} \cdot \operatorname{Bytes}(l,e,b) \le B_{\text{target}}$$
-  </div>
   <ul>
-    <li><strong>Protected Modules (BF16/FP32):</strong> Router gates (<code>mlp.gate</code>), RMSNorms, Gated DeltaNet <code>A_log</code>/<code>dt_bias</code>, <code>hyper_connection_mixer</code>, <code>embed_tokens</code>, and <code>lm_head</code> (reinvesting the last two is targeted for v0.2).</li>
-    <li><strong>Produced Variants:</strong> <code>SQUISH-v2 SweetSpot</code> allocates 35.04B backbone parameters to <code>13,917,294,472</code> bytes (<code>12.961 GiB</code>, <code>3.1777 BPW</code>); <code>SQUISH-v2 Ultra</code> allocates the same backbone to <code>11,903,979,336</code> bytes (<code>11.086 GiB</code>, <code>2.7180 BPW</code>).</li>
+    <li><strong>Protected Modules (BF16/FP32):</strong> Router gates (<code>mlp.gate</code>), RMSNorms, Gated DeltaNet <code>A_log</code>/<code>dt_bias</code>, and <code>hyper_connection_mixer</code>. In v0.2, <code>embed_tokens</code> (<code>engram_4b</code>) and <code>lm_head</code> (<code>int8_g128</code>) are quantized to reclaim ~1.17 GiB, all 10 <code>indexed_attention</code> QSA layers receive bit-budget protection, DeltaNet projections move to <code>q3_lm</code>, and <code>v02_sweetspot</code> enforces a strict <code>q2_lm</code> floor (<code>0</code> <code>st34</code> experts).</li>
+    <li><strong>Produced v0.2 Backbones:</strong> <code>v02_sweetspot</code> allocates 35.04B backbone parameters to <code>13,144,671,984</code> bytes (<code>12.242 GiB</code>, <code>3.0013 BPW</code>); <code>v02_ultra</code> allocates the same backbone to <code>10,847,637,312</code> bytes (<code>10.103 GiB</code>, <code>2.4768 BPW</code>).</li>
   </ul>
 
-  <h2>5. Pillar D: Shape-Gated Eigenspace Low-Rank Compensation (EoRA)</h2>
+  <h2>5. Pillar D: Basis-Aligned Eigenspace Low-Rank Compensation (EoRA)</h2>
   <p>
-    Where rotated activation covariance \(H = L L^T\) is well-conditioned, quantization error \(E = W' - \hat{W}'\) is projected into whitened activation coordinates and approximated via truncated rank-\(r\) SVD without gradient steps:
+    With <code>H_rot</code> and <code>W_rot</code> aligned in the same FWHT basis and regularized at <code>damping=1e-2</code>, quantization error \(E = W' - \hat{W}'\) is projected into whitened activation coordinates via Cholesky factor \(H = L L^T\):
   </p>
   <div class="eq-box">
     $$E L \approx U_r \Sigma_r V_r^T, \qquad B = U_r \Sigma_r^{1/2}, \qquad A = \Sigma_r^{1/2} V_r^T L^{-1}, \qquad y = \hat{W}' x' + B(A x')$$
   </div>
   <p>
-    Factors \((B, A)\) are quantized cleanly to 8-bit integer scales (<code>float16</code> row scales). Ranks \(r \in \{16, 32\}\) are granted to dense attention/DeltaNet projections and top-curvature MoE experts where distortion reduction per bit dominates base weight upgrades.
+    Factors \((B, A)\) are quantized to per-channel INT8 with <code>float16</code> scales at rank \(r=8\) across dense attention/DeltaNet/shared-expert projections and top-16 curvature MoE <code>down_proj</code> experts per layer.
   </p>
 
-  <h2>6. Decoupled Lazy-Mmap Engram-Pack (<code>3.125 BPW</code>)</h2>
+  <h2>6. Decoupled Lazy-Mmap Engram-Pack (<code>3.125</code> &amp; <code>2.625 BPW</code>)</h2>
   <p>
-    Layer 1's 160M-row PLE n-gram table is quantized shard-by-shard into ten <code>engram_3b_00001..00010.safetensors</code> bundles (<code>8,000,241,376</code> bytes = <code>7.451 GiB</code>). During inference, <code>SquishEngramEmbedding</code> in <code>squish/qwen4_loader.py</code> opens only the shards touched by the active token batch via <code>safetensors.safe_open(...).get_slice()</code>, unpacking 48-byte rows on CPU and streaming only the small <code>[B, L, 16, 128]</code> tensor to GPU.
+    Layer 1's 160M-row PLE n-gram table is quantized shard-by-shard into either <code>engram_pack_3b</code> (<code>8,000,241,376</code> bytes = <code>7.451 GiB</code>, 48 bytes/row) or <code>v02_engram_pack_25b</code> (<code>6,720,212,544</code> bytes = <code>6.259 GiB</code>, 40 bytes/row using <code>q25_pair</code> at <code>G=128</code>). During inference, <code>SquishEngramEmbedding</code> in <code>squish/qwen4_loader.py</code> opens only touched shards via <code>safetensors.safe_open(...).get_slice()</code> and supports in-memory directory swapping without reloading the backbone.
   </p>
 
   <h2>7. Safetensors Layout &amp; Loader Snippet</h2>
   <pre><code>checkpoint/
   config.json, tokenizer files, manifest.json
-  globals.safetensors                  # embed_tokens, lm_head, hyper_connection_mixer
+  globals.safetensors                  # engram_4b embed_tokens, int8_g128 lm_head, hyper_connection_mixer
   layer_00.safetensors .. layer_39.safetensors
     - &lt;prefix&gt;.qweight                 # uint8 packed bitstream
     - &lt;prefix&gt;.scales                  # float16 group scales
@@ -253,14 +263,14 @@
 from squish.qwen4_loader import load_squish_qwen4
 
 model = load_squish_qwen4(
-    checkpoint_dir="checkpoints/sweetspot",
-    engram_dir="checkpoints/engram_pack_3b",
+    checkpoint_dir="checkpoints/v02_sweetspot",
+    engram_dir="checkpoints/engram_pack_3b",  # or checkpoints/v02_engram_pack_25b
     device="cuda",
     dtype=torch.bfloat16,
 )</code></pre>
 
   <footer>
-    S.Q.U.I.S.H. v2 &middot; v0.1 (Beta 1) &middot; Apache-2.0
+    S.Q.U.I.S.H. v2 &middot; v0.2 (Beta 2) &middot; Apache-2.0
   </footer>
 </main>
 </body>
