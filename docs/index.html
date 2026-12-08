@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S.Q.U.I.S.H. v2 — Qwen4-35B-A3B Compression Study</title>
+  <style>
+    :root { --bg: #0f1419; --card: #161d26; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --border: #30363d; --warn: #d29922; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    main { max-width: 980px; margin: 0 auto; padding: 2.2rem 1.25rem 4rem; }
+    h1, h2, h3 { font-weight: 650; letter-spacing: -0.015em; }
+    .badge { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: rgba(210,153,34,0.16); color: #f0b72f; border: 1px solid rgba(210,153,34,0.4); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 1.4rem; margin: 1.4rem 0; }
+    img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; overflow-x: auto; display: block; }
+    th, td { padding: 0.52rem 0.7rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    tr.highlight { background: rgba(88,166,255,0.08); }
+    code { background: rgba(110,118,129,0.2); padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.88em; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+    .kpi .lbl { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <span class="badge">Tier B: Open Research Prototype &amp; Empirical Data Point</span>
+  <h1>S.Q.U.I.S.H. v2 on Qwen/Qwen4-35B-A3B</h1>
+  <p>Mixed-precision FWHT quantization, heterosynaptic MoE sensitivity LP allocation, shape-gated EoRA, and decoupled lazy-mmap <code>Engram-Pack 3B</code> PLE compression — benchmarked against official BF16 anchor logits and five <code>unsloth/Qwen4-35B-A3B-GGUF</code> baselines over 13,931 multi-domain tokens.</p>
+
+  <div class="grid">
+    <div class="kpi"><div class="val">18.537 GiB</div><div class="lbl">SQUISH-v2 Ultra + Engram-3B (KLD 0.1587)</div></div>
+    <div class="kpi"><div class="val">20.412 GiB</div><div class="lbl">SQUISH-v2 SweetSpot + Engram-3B (KLD 0.1308)</div></div>
+    <div class="kpi"><div class="val">6.6x KLD Drop</div><div class="lbl">Engram-Pack 3B ON (0.131) vs. OFF (0.867)</div></div>
+    <div class="kpi"><div class="val">0.1148 KLD</div><div class="lbl">Unsloth UD-IQ1_S @ 19.811 GiB (Pareto leader)</div></div>
+  </div>
+
+  <div class="card">
+    <h2>KLD &amp; Top-1 Flip Rate vs. Serialized Footprint</h2>
+    <img src="results/pareto_curve.png" alt="S.Q.U.I.S.H. v2 vs Unsloth GGUF KLD Pareto Curve">
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:0.75rem;">Empirical verdict: <code>unsloth_ud-iq1_s</code> achieves lower overall KLD at a smaller footprint than <code>SweetSpot + Engram-3B</code> (paired <code>dKLD = +0.0160 [+0.0099, +0.0219]</code>), while <code>Ultra + Engram-3B</code> reaches <code>18.537 GiB</code> (1.274 GiB below Unsloth's smallest GGUF).</p>
+  </div>
+
+  <div class="card">
+    <h2>Full KLD Curve Summary (13,931 Prompt Tokens)</h2>
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Total Size (GiB)</th><th>Overall KLD [95% CI]</th><th>Top-1 Flip %</th><th>Reasoning</th><th>Code</th><th>Prose (WT-2)</th><th>Long-8K</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>SQUISH-v2 SweetSpot (No Engram)</td><td>12.961</td><td>0.8669 [0.8313, 0.9029]</td><td>19.01%</td><td>2.0466</td><td>0.9532</td><td>2.9189</td><td>0.0311</td></tr>
+        <tr class="highlight"><td>SQUISH-v2 Ultra + Engram-3B</td><td>18.537</td><td>0.1587 [0.1490, 0.1690]</td><td>7.05%</td><td>0.2372</td><td>0.0302</td><td>0.6491</td><td>0.0096</td></tr>
+        <tr><td>Unsloth UD-IQ1_S</td><td>19.811</td><td>0.1148 [0.1078, 0.1224]</td><td>6.23%</td><td>0.1074</td><td>0.0202</td><td>0.4814</td><td>0.0054</td></tr>
+        <tr class="highlight"><td>SQUISH-v2 SweetSpot + Engram-3B</td><td>20.412</td><td>0.1308 [0.1223, 0.1395]</td><td>6.46%</td><td>0.1750</td><td>0.0191</td><td>0.5343</td><td>0.0107</td></tr>
+        <tr><td>Unsloth UD-IQ2_XXS</td><td>21.790</td><td>0.0835 [0.0780, 0.0889]</td><td>5.15%</td><td>0.0765</td><td>0.0121</td><td>0.3483</td><td>0.0053</td></tr>
+        <tr><td>Unsloth UD-IQ2_M</td><td>24.785</td><td>0.0489 [0.0456, 0.0524]</td><td>3.74%</td><td>0.0337</td><td>0.0074</td><td>0.2038</td><td>0.0035</td></tr>
+        <tr><td>Unsloth UD-IQ3_XXS</td><td>26.762</td><td>0.0387 [0.0362, 0.0414]</td><td>3.12%</td><td>0.0270</td><td>0.0061</td><td>0.1597</td><td>0.0032</td></tr>
+        <tr><td>Unsloth UD-IQ4_XS</td><td>29.836</td><td>0.0297 [0.0275, 0.0321]</td><td>2.59%</td><td>0.0232</td><td>0.0036</td><td>0.1213</td><td>0.0033</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Artifacts &amp; Methodology</h2>
+    <ul>
+      <li><a href="SQUISH_V2_THEORY_AND_METHODOLOGY.md">Theory &amp; Methodology</a></li>
+      <li><a href="BENCHMARK_SWEEP_PROTOCOL.md">Benchmark Sweep Protocol</a></li>
+      <li><a href="results/benchmark_table.md">Complete Benchmark Tables &amp; Paired CIs</a></li>
+      <li><a href="results/stage2_full_audit.json">40-Layer Quantization Audit JSON</a></li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

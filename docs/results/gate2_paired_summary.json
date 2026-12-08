@@ -1,0 +1,11 @@
+{
+  "squish_vs_unsloth_ud_iq1_s": {
+    "simpleqa": {
+      "delta": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "n_items": 24
+    }
+  },
+  "engram_on_vs_off_simpleqa": null
+}

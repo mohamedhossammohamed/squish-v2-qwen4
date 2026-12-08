@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+hf_cache/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+COLAB_PRO_RESEARCH_PLAYBOOK.md
+Bio-Inspired Compression Project (S.Q.U.I.S.H.)/
+docs/results/MORNING_REPORT.md
+docs/results/GATE_ADDENDUM.md
+docs/results/cu_ledger.jsonl
+notebooks/
+plan.md

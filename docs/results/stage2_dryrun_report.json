@@ -1,0 +1,45 @@
+{
+  "repo_id": "Qwen/Qwen4-35B-A3B",
+  "transformers_probe": {
+    "transformers_version": "5.24.0",
+    "has_qwen4_cls": false
+  },
+  "layer0_total_params": 851167424,
+  "layer0_disk_bytes": 297744688,
+  "layer0_disk_mb": 283.95,
+  "layer0_effective_bpw": 2.7985,
+  "moe_allocation_counts": {
+    "q3_lm": 48,
+    "q25_pair": 108,
+    "q2_lm": 100
+  },
+  "moe_stats": {
+    "model.language_model.layers.0.mlp.experts.down_proj": {
+      "num_params": 268435456,
+      "total_bytes": 88867840,
+      "effective_bpw": 2.648468017578125,
+      "mode_counts": {
+        "q3_lm": 48,
+        "q25_pair": 108,
+        "q2_lm": 100
+      },
+      "eora_experts": 0
+    },
+    "model.language_model.layers.0.mlp.experts.gate_up_proj": {
+      "num_params": 536870912,
+      "total_bytes": 177734656,
+      "effective_bpw": 2.6484527587890625,
+      "mode_counts": {
+        "q3_lm": 48,
+        "q25_pair": 108,
+        "q2_lm": 100
+      },
+      "eora_experts": 0
+    }
+  },
+  "quant_seconds": 13.81,
+  "projected_40_layers_quant_min": 9.21,
+  "rclone_upload_seconds": 32.58,
+  "rclone_upload_mbps": 8.71,
+  "total_wall_seconds": 287.87
+}

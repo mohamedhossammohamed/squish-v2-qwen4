@@ -1,0 +1,182 @@
+[
+  {
+    "prompt": "Write a single self-contained HTML+CSS+JS animated fractal tree canvas with an interactive wind slider.",
+    "response": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Animated Fractal Tree</title>\n<style>\n  * { margin: 0; padding: 0; box-sizing: border-box; }\n\n  body {\n    background: #0a0a1a;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    height: 100vh;\n    font-family: 'Segoe UI', Tahoma, sans-serif;\n    overflow: hidden;\n  }\n\n  canvas {\n   ",
+    "pass": 1.0,
+    "tok_s": 44.5
+  },
+  {
+    "prompt": "Explain why 2D paired Lloyd-Max quantization beats 1D scalar quantization at 2.5 bits/weight from first principles, without handwaving.",
+    "response": "# Why 2D Paired Lloyd-Max Quantization Beats 1D Scalar Quantization\n\n## The Setup\n\nWe have a weight matrix with entries drawn from some distribution (typically approximately Gaussian or Laplacian). We want to quantize to 2.5 bits/weight. The question is whether pairing weights into 2D vectors and jointly optimizing their quantization levels (2D Lloyd-Max) outperforms independently quantizing each weight (1D scalar quantization).\n\n## First Principles: The Rate-Distortion Argument\n\n### 1. The Core Inequality\n\nFor any two random variables $X_1, X_2$ with joint distribution $p(x_1, x_2)$, the joint quantization problem seeks:\n\n$$\\min_{\\",
+    "pass": 1.0,
+    "tok_s": 47.24
+  },
+  {
+    "prompt": "Debug a race condition in Python asyncio where a shared dict mutates across awaits, and provide a minimal fixed implementation using asyncio.Lock.",
+    "response": "# Debugging an Asyncio Race Condition with a Shared Dict\n\n## The Bug: Race Condition\n\nHere's a realistic scenario where multiple tasks mutate a shared dict across `await` points, causing lost updates and corrupted state:\n\n```python\nimport asyncio\n\n# Shared state \u2014 the \"database\"\ninventory = {\"apples\": 100, \"bananas\": 50}\n\nasync def buy_item(item: str, quantity: int):\n    \"\"\"Simulates a purchase that reads, checks, then writes.\"\"\"\n    # \u274c RACE: read happens, but another task can mutate before we write\n    current = inventory[item]\n    print(f\"[{item}] read: {current}\")\n\n    await asyncio.sleep(0.01)  #",
+    "pass": 1.0,
+    "tok_s": 47.66
+  },
+  {
+    "prompt": "Return ONLY valid JSON matching schema {\"action\": str, \"params\": {\"path\": str, \"recursive\": bool}} to search /var/log recursively.",
+    "response": "```json\n{\n  \"action\": \"search\",\n  \"params\": {\n    \"path\": \"/var/log\",\n    \"recursive\": true\n  }\n}\n```",
+    "pass": 1.0,
+    "tok_s": 39.92
+  },
+  {
+    "prompt": "Write a short, dry, understated critique of over-engineered microservices in the style of an annoyed senior systems engineer.",
+    "response": "We don't need a separate service for \"user authentication.\" We need a login form.\n\nThe current architecture has 47 services, of which 12 are \"utils,\" 9 are \"config,\" and 3 are doing the same thing but with different naming conventions. We've introduced a service mesh, a service mesh, and then another service mesh to manage the first service mesh. The average request now traverses 14 network hops before it hits the database, and the p99 latency is measured in dog years.\n\nThe team has adopted the word \"domain-driven design\" without once mentioning the domain. Every sprint retro includes someone saying \"we should extract that into its own service\" and then nobody does it because the service would have to actually *do something*.\n\n",
+    "pass": 1.0,
+    "tok_s": 47.55
+  },
+  {
+    "prompt": "Write a zero-allocation ring buffer in C++17 supporting push, pop, and size without dynamic heap allocations after construction.",
+    "response": "# Zero-Allocation Ring Buffer in C++17\n\n## Design\n\n- **No heap allocations** after construction \u2014 all storage lives in the object itself.\n- **Fixed capacity** set at construction time (compile-time or runtime).\n- **O(1)** push, pop, and size operations.\n- **Cache-friendly** linear layout with modular indexing.\n\n## Implementation\n\n```cpp\n#include <cstddef>\n#include <new>\n#include <type_traits>\n#include <utility>\n#include <cassert>\n\n// \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n//  Zero-Allocation Ring Buffer\n//\n//  \u2022 Backed by a single contiguous array (no heap after construction).\n//  \u2022 O(1) push_back",
+    "pass": 1.0,
+    "tok_s": 47.33
+  },
+  {
+    "prompt": "Contrast Gated DeltaNet recurrent KV state updates with standard softmax attention over 32K context in 4 concise bullet points.",
+    "response": "Here are 4 concise bullet points contrasting Gated DeltaNet's recurrent KV state updates with standard softmax attention over a 32K context:\n\n*   **Memory Complexity:** Standard softmax attention requires storing the full Key-Value (KV) cache for all 32K tokens, resulting in $O(N)$ memory usage and quadratic compute costs, whereas Gated DeltaNet maintains a fixed-size recurrent state matrix, reducing memory to $O(1)$ regardless of context length.\n*   **Update Mechanism:** Softmax attention performs a dense, global lookup where every new token re-evaluates against the entire history, while Gated DeltaNet uses a localized, linear update rule that fuses new information into the state via gating and delta rules, avoiding the need to re-process the",
+    "pass": 1.0,
+    "tok_s": 41.17
+  },
+  {
+    "prompt": "Return ONLY a valid SQL CTE query finding the top 3 customers by rolling 7-day spend without window frame bugs.",
+    "response": "```sql\nWITH daily_spend AS (\n    SELECT\n        customer_id,\n        order_date,\n        SUM(order_amount) AS daily_total\n    FROM orders\n    GROUP BY customer_id, order_date\n),\nrolling_spend AS (\n    SELECT\n        customer_id,\n        order_date,\n        SUM(daily_total) OVER (\n            PARTITION BY customer_id\n            ORDER BY order_date\n            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n        ) AS rolling_7day_spend\n    FROM daily_spend\n),\nranked AS (\n    SELECT\n        customer_id,\n        order_date,\n        rolling_7day_spend,\n        ROW_NUMBER() OVER (\n            PARTITION BY customer_id\n",
+    "pass": 1.0,
+    "tok_s": 45.19
+  },
+  {
+    "prompt": "Fix this broken bash one-liner that fails on filenames containing spaces and newlines: `find . -name '*.log' | xargs rm`.",
+    "response": "## The Problem\n\n`find ... | xargs rm` breaks because:\n\n- **Spaces** in filenames cause `xargs` to split arguments incorrectly\n- **Newlines** in filenames cause the same issue\n- `xargs` may also invoke `rm` multiple times unnecessarily\n\n## The Fix\n\n```bash\nfind . -name '*.log' -exec rm {} +\n```\n\n### Why this works\n\n| Feature | Explanation |\n|---------|-------------|\n| `-exec ... {} +` | Passes filenames directly as arguments to `rm`, no shell parsing involved |\n| `+` (vs `;`) | Batches multiple files into a single `rm` call (like `xargs` would), but safely |\n| No pipe | Avoid",
+    "pass": 1.0,
+    "tok_s": 44.46
+  },
+  {
+    "prompt": "Design a deterministic rate limiter using token buckets with monotonic timestamps; write complete runnable Python code.",
+    "response": "# Deterministic Token Bucket Rate Limiter\n\n## Design Principles\n\n- **Monotonic timestamps** via `time.monotonic()` \u2014 immune to clock jumps, NTP adjustments, and DST shifts\n- **Lazy refill** \u2014 tokens are replenished on-demand, not by a background thread\n- **Deterministic** \u2014 same sequence of calls with same elapsed time produces identical results\n- **Overflow protection** \u2014 bucket never exceeds capacity\n\n## Complete Implementation\n\n```python\n\"\"\"\nDeterministic Token Bucket Rate Limiter\n=======================================\nUses monotonic timestamps for immunity to system clock changes.\nTokens refill lazily on each request attempt.\n\"\"\"\n\nimport time\nimport threading\nfrom dataclasses import dataclass, field\nfrom typing import Dict, Tuple\n\n\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "pass": 1.0,
+    "tok_s": 44.31
+  },
+  {
+    "prompt": "Prove why fast Walsh-Hadamard rotation preconditions heavy-tailed weight matrices before scalar quantization.",
+    "response": "# Fast Walsh-Hadamard Rotation Preconditioning for Heavy-Tailed Weight Matrices\n\n## The Core Problem\n\nHeavy-tailed weight matrices (common in transformers, e.g., LLMs) have a few dominant outlier channels that cause catastrophic quantization error. The fundamental issue: **scalar quantization operates on a global scale, so a single heavy-tailed channel inflates the quantization step size for every other channel.**\n\nThe goal of preconditioning is to find a rotation that redistributes the heavy-tailed energy so that scalar quantization becomes near-optimal.\n\n---\n\n## Step 1: Why Heavy Tails Break Scalar Quantization\n\nFor a weight matrix $W \\in \\mathbb{R}^{d \\times n}$ with per-channel (per-column) quant",
+    "pass": 1.0,
+    "tok_s": 43.94
+  },
+  {
+    "prompt": "Write a minimal Dockerfile (multi-stage, non-root user) for serving a static Vite bundle via nginx.",
+    "response": "```dockerfile\n# ---- Build stage ----\nFROM node:20-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\n# ---- Serve stage ----\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html\nRUN useradd -r -u nginx -g nginx && \\\n    chown -R nginx:nginx /usr/share/nginx/html\nUSER nginx\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]\n```\n\n**Notes:**\n\n- **Multi-stage** keeps the final image small (no Node.js runtime).\n- **Non-root user** (`nginx`) runs the server process.\n- `",
+    "pass": 1.0,
+    "tok_s": 43.93
+  },
+  {
+    "prompt": "Explain the difference between strict Pareto dominance and size-extrapolated claims when comparing LLM quantizers.",
+    "response": "# Strict Pareto Dominance vs. Size-Extrapolated Claims in LLM Quantizer Comparison\n\n## Strict Pareto Dominance\n\nA quantizer **strictly dominates** another when it is better on **every** measured axis simultaneously \u2014 no trade-offs, no caveats.\n\n**Example:**\n- Quantizer A: 4-bit, perplexity 4.2, 12 GB, 150 tok/s\n- Quantizer B: 4-bit, perplexity 4.8, 14 GB, 100 tok/s\n\nA strictly dominates B here \u2014 better quality, smaller, faster. No ambiguity.\n\nIn practice, strict dominance is rare because quantizers almost always involve trade-offs (e.g., a 3-bit GG",
+    "pass": 1.0,
+    "tok_s": 44.53
+  },
+  {
+    "prompt": "Return ONLY valid JSON array of 3 CLI commands to inspect Linux GPU memory, open sockets, and disk inodes.",
+    "response": "```json\n[\n  \"nvidia-smi --query-gpu=memory.used,memory.free,memory.total --format=csv\",\n  \"ss -tnp state established\",\n  \"find / -xdev -type f -links +1 -printf '%n %p\\\\n' | sort -rn | head -20\"\n]\n```",
+    "pass": 1.0,
+    "tok_s": 42.49
+  },
+  {
+    "prompt": "Implement binary search for the lower_bound index in Python with zero off-by-one bugs and test 3 edge cases.",
+    "response": "# Binary Search: Lower Bound Implementation\n\n## Implementation\n\n```python\ndef lower_bound(arr, target):\n    \"\"\"\n    Returns the index of the first element >= target.\n    If all elements are < target, returns len(arr).\n    \"\"\"\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```\n\n## How It Works\n\nThe invariant is: **`arr[:lo]` are all `< target`** and **`arr[hi:]` are all `>= target`**.\n\n| Step | Action |\n",
+    "pass": 1.0,
+    "tok_s": 45.78
+  },
+  {
+    "prompt": "Identify three subtle bugs that occur when casting PyTorch int64 index buffers via naive `model.to(bfloat16)`.",
+    "response": "# Three Subtle Bugs in Naive `model.to(bfloat16)` on Index Buffers\n\n## Bug 1: Silent Corruption of Integer Index Tensors\n\n```python\nmodel = nn.Embedding(10000, 128)\nmodel.to(bfloat16)  # ALL parameters cast, including index buffers\n```\n\n`nn.Embedding` stores its weight matrix as a parameter, but many architectures (e.g., `nn.EmbeddingBag`, custom sparse ops, or models with registered integer buffers) hold **int64 index tensors** as non-parameter buffers. `model.to(bfloat16)` recursively casts **everything** \u2014 including these integer buffers \u2014 turning valid indices like `42` into `42.0` (float",
+    "pass": 1.0,
+    "tok_s": 46.29
+  },
+  {
+    "prompt": "Write a crisp 120-word abstract for an open-source technical report measuring KLD vs serialized checkpoint bytes.",
+    "response": "**Abstract**\n\nThis open-source technical report presents a systematic evaluation of the relationship between Kullback-Leibler divergence (KLD) and serialized checkpoint size across diverse model architectures and training regimes. We introduce a benchmarking framework that quantifies how checkpoint compression, mixed-precision storage, and weight pruning affect both model fidelity (measured via KLD against a full-precision reference) and disk footprint. Experiments span transformer, convolutional, and mixture-of-experts models at scales from 100M to 7B parameters. Results reveal nonlinear trade-offs: aggressive quantization below 8-bit yields disproportionate KLD degradation relative to byte savings, while structured sparsity preserves fidelity at lower cost. All code, checkpoints, and evaluation scripts are released under Apache 2.0 to",
+    "pass": 1.0,
+    "tok_s": 46.65
+  },
+  {
+    "prompt": "Convert a recursive DFS topological sort into an explicit stack iterative version with cycle detection.",
+    "response": "# Recursive DFS Topological Sort \u2192 Iterative with Cycle Detection\n\n## The Recursive Version (Starting Point)\n\n```python\ndef topo_sort_recursive(graph):\n    visited = set()\n    result = []\n\n    def dfs(node):\n        if node in visited:\n            return\n        visited.add(node)\n        for neighbor in graph[node]:\n            dfs(neighbor)\n        result.append(node)  # post-order: node added after all deps\n\n    for node in graph:\n        dfs(node)\n    return result\n```\n\n## Iterative Version with Explicit Stack + Cycle Detection\n\n```python\ndef topo_sort_iterative(graph):\n    \"\"\"\n    Iterative topological sort using explicit stack.\n    Returns sorted list, or raises ValueError on cycle.",
+    "pass": 1.0,
+    "tok_s": 46.93
+  },
+  {
+    "prompt": "Given a noisy time series of hourly compute-unit spend, write Python code to detect sudden billing spikes cleanly.",
+    "response": "# Detecting Sudden Billing Spikes in Noisy Hourly Spend\n\n## Approach\n\nI'll use a combination of **robust statistics** (median + MAD) and **EWMA smoothing** to detect spikes while filtering out noise.\n\n```python\nimport numpy as np\nfrom dataclasses import dataclass\nfrom typing import List, Optional\nimport matplotlib.pyplot as plt\n\n\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Core Detection Engine\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n@dataclass\nclass SpikeResult:\n    \"\"\"Result for a single detected spike.\"\"\"\n    hour_index: int\n    timestamp: Optional[str]\n    value: float\n    baseline: float\n    z_score: float\n    severity: str  # \"mod",
+    "pass": 1.0,
+    "tok_s": 46.67
+  },
+  {
+    "prompt": "Explain why decoupling huge sparse n-gram embedding tables onto CPU mmap preserves MoE backbone VRAM budgets.",
+    "response": "# Why CPU mmap Decoupling Preserves MoE VRAM Budgets\n\n## The Core Problem\n\nIn a Mixture-of-Experts (MoE) architecture, the **backbone** (attention layers, shared dense layers, router) must reside entirely in GPU VRAM for low-latency inference. When you naively co-locate huge sparse embedding tables (e.g., n-gram embeddings, vocabulary embeddings, or expert-specific lookup tables) on the same GPU, they consume a fixed, massive slice of VRAM that directly competes with the backbone's budget.\n\n## The Architecture of the Solution\n\n```\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  GPU VRAM (tight budget)                        \u2502\n\u2502  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "pass": 1.0,
+    "tok_s": 47.32
+  },
+  {
+    "prompt": "Return ONLY a valid YAML Kubernetes Pod spec running a read-only root filesystem container on port 8080.",
+    "response": "```yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: readonly-demo\n  labels:\n    app: readonly-demo\nspec:\n  containers:\n    - name: readonly-demo\n      image: nginx:alpine\n      ports:\n        - containerPort: 8080\n      securityContext:\n        readOnlyRootFilesystem: true\n        runAsNonRoot: true\n        runAsUser: 1000\n      volumeMounts:\n        - name: tmp\n          mountPath: /tmp\n        - name: nginx-cache\n          mountPath: /var/cache/nginx\n        - name: nginx-run\n          mountPath: /var/run\n  volumes:\n    - name: tmp",
+    "pass": 1.0,
+    "tok_s": 47.54
+  },
+  {
+    "prompt": "Spot the memory leak in a PyTorch evaluation loop that appends tensors inside `list.append(loss)` without `.item()`.",
+    "response": "# Memory Leak in PyTorch Evaluation Loop\n\n## The Bug\n\n```python\n# \u274c BUGGY CODE\nlosses = []\nwith torch.no_grad():\n    for batch in dataloader:\n        output = model(batch)\n        loss = F.cross_entropy(output, batch['labels'])\n        losses.append(loss)  # \u2190 Keeps the entire computation graph alive!\n```\n\n## Why This Leaks Memory\n\nEach `loss` tensor appended to the list holds:\n\n1. **The computation graph** \u2014 references to every intermediate tensor (activations, gradients) from the forward pass\n2. **The entire graph chain** \u2014 since `loss` is a tensor with `grad_fn`, it keeps all tensors that contributed to it alive\n\n```\nloss \u2192",
+    "pass": 1.0,
+    "tok_s": 47.5
+  },
+  {
+    "prompt": "Compare greedy decoding (`temperature=0.0`) vs nucleus sampling when evaluating quantization drift on math.",
+    "response": "# Greedy Decoding vs. Nucleus Sampling for Quantization Drift Evaluation\n\n## Why This Matters\n\nQuantization drift in math tasks manifests differently depending on the decoding strategy. The choice of decoding method fundamentally changes how you observe and measure the degradation.\n\n---\n\n## Core Differences\n\n### Greedy Decoding (`temperature=0.0`)\n\n| Property | Behavior |\n|----------|----------|\n| Token selection | Always picks argmax token |\n| Determinism | Fully deterministic (same seed/output) |\n| Drift signal | Binary \u2014 a step is either correct or wrong |\n| Error accumulation | Errors compound deterministically |\n| Variance | Zero across runs |\n\n### Nucleus Sampling (`top_p=0.9`, `temperature=0",
+    "pass": 1.0,
+    "tok_s": 47.73
+  },
+  {
+    "prompt": "Write a regex and unit check that detects accidental credential leaks (tokens/keys) before `git commit`.",
+    "response": "# Credential Leak Detector for Pre-Commit Hook\n\n## The Pre-Commit Hook Script\n\n```bash\n#!/bin/bash\n# .git/hooks/pre-commit\n#\n# Detects accidental credential leaks (tokens, keys, passwords)\n# in staged files before allowing a commit.\n#\n# Exit 0 = clean, Exit 1 = leak detected (commit blocked)\n\nset -euo pipefail\n\n# \u2500\u2500\u2500 Color output \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nRED='\\033[0;31m'\nYELLOW='\\033[1;33m'\nGREEN='\\033[0;32m'\nNC='\\033[0m' # No Color\n\n# \u2500\u2500\u2500 Regex patterns \ufffd",
+    "pass": 1.0,
+    "tok_s": 47.72
+  },
+  {
+    "prompt": "Summarize the trade-off between activation-aware Hessian scaling and rank-16/32 low-rank error compensation.",
+    "response": "# Trade-off: Activation-Aware Hessian Scaling vs. Low-Rank Error Compensation\n\n## Core Mechanisms\n\n**Activation-Aware Hessian Scaling** adjusts per-layer or per-parameter scaling factors based on the curvature of the loss landscape with respect to activations. It identifies which directions are most sensitive and modulates quantization or pruning precision accordingly.\n\n**Low-Rank Error Compensation (rank-16/32)** adds a low-rank correction term (e.g., \u0394W = A\u00b7B) to compensate for quantization or compression errors, capturing structured residual information that a scalar scaling factor cannot represent.\n\n## The Trade-off\n\n| Dimension | Hessian Scaling | Low-Rank Compensation |\n|---|---|---|\n| **Granularity** | Per-parameter/per",
+    "pass": 1.0,
+    "tok_s": 47.55
+  },
+  {
+    "prompt": "Explain cleanly how paired bootstrap resampling gives a tighter confidence interval than unpaired mean+std.",
+    "response": "# Paired Bootstrap vs. Unpaired Mean \u00b1 Std\n\n## The Core Difference\n\n**Unpaired (naive) CI:**\n$$\\bar{x} \\pm z \\cdot \\frac{s}{\\sqrt{n}}$$\n\nThis treats the two groups as independent samples and computes the standard error from the *pooled* or *individual* group variances.\n\n**Paired bootstrap CI:**\nResample the *pairs* (e.g., subject-level differences), compute the mean of the resampled differences, and take the percentile bounds.\n\n---\n\n## Why Paired Is Tighter\n\n### 1. Removes Between-Subject Variance\n\nWhen measurements are paired (same subject, two conditions), the total variance decomposes as:\n\n$$\\text{Var}(X_",
+    "pass": 1.0,
+    "tok_s": 47.58
+  },
+  {
+    "prompt": "Write a short TypeScript generic `debounce` function preserving argument types and return cleanup handle.",
+    "response": "```typescript\nexport function debounce<T extends (...args: any[]) => any>(\n  fn: T,\n  delay: number\n): (...args: Parameters<T>) => void & { cancel(): void } {\n  let timerId: ReturnType<typeof setTimeout> | undefined;\n\n  const debounced = (...args: Parameters<T>): void => {\n    if (timerId !== undefined) {\n      clearTimeout(timerId);\n    }\n    timerId = setTimeout(() => fn(...args), delay);\n  };\n\n  debounced.cancel = () => {\n    if (timerId !== undefined) {\n      clearTimeout(timerId);\n      timerId = undefined;\n    }\n  };\n\n  return debounced;\n}\n```\n\n**Key design",
+    "pass": 1.0,
+    "tok_s": 47.49
+  },
+  {
+    "prompt": "Diagnose why HTTP `/completions` with `echo=True` can silently omit prompt logprobs and how to verify token alignment.",
+    "response": "# Diagnosing Silent Prompt Logprob Omission in `/completions` with `echo=True`\n\n## The Core Problem\n\nWhen `echo=True` is set, the server is expected to return logprobs for **all tokens** (prompt + completion). However, several conditions can cause prompt logprobs to be silently dropped or misaligned, often returning only completion logprobs or returning them with incorrect token-to-logprob mapping.\n\n## Root Causes\n\n### 1. Tokenizer Mismatch Between Prompt and Server Tokenizer\n\nThe most common cause. If the client sends a prompt that the server re-tokenizes differently (e.g., due to added special tokens, chat templates, or BPE merges), the logprob array length won't match the prompt token count.\n\n```",
+    "pass": 1.0,
+    "tok_s": 46.82
+  },
+  {
+    "prompt": "Provide a concise checklist of 5 invariants before shipping quantized model checkpoints to Hugging Face.",
+    "response": "# Pre-Ship Invariants for Quantized Model Checkpoints\n\n1. **Bit-width consistency** \u2014 All tensors in the checkpoint match the declared quantization format (e.g., INT4, INT8, NF4). No mixed-precision tensors slipped in from the original FP32/FP16 weights.\n\n2. **Scale/zero-point integrity** \u2014 Quantization metadata (scales, zero-points, group sizes) is present, non-zero, and correctly shaped relative to the tensor dimensions. Verify by round-tripping a sample tensor and confirming acceptable reconstruction error.\n\n3. **Vocabulary & tokenizer alignment** \u2014 The tokenizer config, vocab size, and special token IDs are unchanged from the source model. A mismatch here silently corrupts generation output.\n\n4. **Config",
+    "pass": 1.0,
+    "tok_s": 46.65
+  },
+  {
+    "prompt": "Write a 4-line haiku sequence about shrinking a 57-billion parameter model onto a single Colab T4.",
+    "response": "Quantize, prune, distill\u2014\nthe weights shrink to fit the card,\none byte per parameter.",
+    "pass": 1.0,
+    "tok_s": 34.72
+  }
+]
